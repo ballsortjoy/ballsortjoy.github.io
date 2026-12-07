@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Ball Sort Joy</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="bubbles"></canvas>
+
+  <!-- HOME -->
+  <section id="home" class="screen active">
+    <div class="topbar">
+      <div class="tb-left">
+        <button class="round-btn gift" id="btnGift" aria-label="Daily reward"><i data-i="gift"></i><em class="dot" id="giftDot"></em></button>
+        <button class="round-btn spin" id="btnSpin" aria-label="Lucky spin"><i data-i="wheel"></i><em class="dot" id="spinDot"></em></button>
+        <button class="round-btn" id="btnHelp" aria-label="How to play"><i data-i="help"></i></button>
+        <button class="round-btn" id="btnSettings" aria-label="Settings"><i data-i="gear"></i></button>
+      </div>
+      <div class="coins"><span class="coin-dot"></span><span class="coinVal">0</span></div>
+    </div>
+    <div class="logo">
+      <div class="logo-balls"><b style="--c:#F472B6"></b><b style="--c:#22D3EE"></b><b style="--c:#84CC16"></b><b style="--c:#9B5DE4"></b></div>
+      <h1>Ball Sort <span>Joy</span></h1>
+      <p class="tag">Color Puzzle</p>
+    </div>
+    <button class="play-pill" id="btnPlay"><i data-i="play"></i><span>PLAY</span><small id="playSub">Classic – Lv 1</small></button>
+    <div class="mode-grid" id="modeGrid"></div>
+    <button class="daily-card" id="btnDaily"><i data-i="calendar"></i><div><b>Daily Challenge</b><small id="dailyState">Bonus +150 coins</small></div><i data-i="chev"></i></button>
+    <button class="link-btn" id="btnShop"><i data-i="brush"></i> Skins</button>
+  </section>
+
+  <!-- LEVEL SELECT -->
+  <section id="levels" class="screen">
+    <div class="topbar">
+      <button class="round-btn" data-back aria-label="Back"><i data-i="back"></i></button>
+      <div class="title-block" id="lvTitle">Classic</div>
+      <div class="coins"><span class="coin-dot"></span><span class="coinVal">0</span></div>
+    </div>
+    <div class="level-grid" id="levelGrid"></div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="screen">
+    <div class="topbar">
+      <button class="round-btn" id="btnBack" aria-label="Back"><i data-i="back"></i></button>
+      <div class="title-block"><div id="gTitle">Level 1</div><div id="gSub" class="sub">Classic</div></div>
+      <button class="round-btn" id="btnPause" aria-label="Pause"><i data-i="pause"></i></button>
+      <div class="coins"><span class="coin-dot"></span><span class="coinVal">0</span></div>
+    </div>
+    <div class="hud" id="hud"></div>
+    <div id="boardWrap"><canvas id="board"></canvas></div>
+    <div class="tools">
+      <button class="tool" id="btnUndo"><i data-i="undo"></i><span>Undo</span><em id="undoCount">3</em></button>
+      <button class="tool" id="btnRestart"><i data-i="restart"></i><span>Restart</span></button>
+      <button class="tool" id="btnHint"><i data-i="bulb"></i><span>Hint</span><em class="ad" id="hintBadge">AD</em></button>
+      <button class="tool" id="btnTube"><i data-i="plus"></i><span>Tube</span><em class="ad" id="tubeBadge">AD</em></button>
+    </div>
+  </section>
+
+  <!-- SKINS -->
+  <section id="shop" class="screen">
+    <div class="topbar">
+      <button class="round-btn" data-back aria-label="Back"><i data-i="back"></i></button>
+      <div class="title-block">Skins</div>
+      <div class="coins"><span class="coin-dot"></span><span class="coinVal">0</span></div>
+    </div>
+    <div class="tabs" id="shopTabs"></div>
+    <canvas id="skinPreview"></canvas>
+    <div id="shopGrid" class="shop-grid"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="settings" class="screen">
+    <div class="topbar">
+      <button class="round-btn" data-back aria-label="Back"><i data-i="back"></i></button>
+      <div class="title-block">Settings</div>
+      <div style="width:44px"></div>
+    </div>
+    <div class="settings-list">
+      <label class="row">Sound Effects<input type="checkbox" id="optSound"><span class="sw"></span></label>
+      <label class="row">Music<input type="checkbox" id="optMusic"><span class="sw"></span></label>
+      <label class="row">Vibration<input type="checkbox" id="optVibe"><span class="sw"></span></label>
+      <label class="row">Color-Blind Mode<input type="checkbox" id="optCB"><span class="sw"></span></label>
+      <button class="row link" id="btnPrivacy">Privacy Policy<i data-i="chev"></i></button>
+      <button class="row danger" id="btnReset">Reset Progress</button>
+      <div class="ver">Version <span id="ver">1.0.0</span></div>
+    </div>
+  </section>
+
+  <div id="modal" class="modal hidden"><div class="card" id="modalCard"></div></div>
+  <canvas id="fx"></canvas>
+  <div id="toast" class="toast"></div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
