@@ -1,0 +1,97 @@
+{
+ "version": 1,
+ "app": "Hinakari",
+ "updated": "2026-12-08",
+ "designs": [
+  {
+   "id": "n20261208-01",
+   "name": "Sitara Dulhan Jaal",
+   "category": "pakbridal",
+   "level": "bridal",
+   "base": "hand",
+   "date": "2026-12-08",
+   "svg": "designs/n20261208-01.svg"
+  },
+  {
+   "id": "n20261208-02",
+   "name": "Zeenat Jharokha",
+   "category": "dulhan",
+   "level": "bridal",
+   "base": "hand",
+   "date": "2026-12-08",
+   "svg": "designs/n20261208-02.svg"
+  },
+  {
+   "id": "n20261208-03",
+   "name": "Sitara Jharokha",
+   "category": "dulhan",
+   "level": "bridal",
+   "base": "hand",
+   "date": "2026-12-08",
+   "svg": "designs/n20261208-03.svg"
+  },
+  {
+   "id": "n20261208-04",
+   "name": "Roshan Finger Bel",
+   "category": "finger",
+   "level": "simple",
+   "base": "hand",
+   "date": "2026-12-08",
+   "svg": "designs/n20261208-04.svg"
+  },
+  {
+   "id": "n20261208-05",
+   "name": "Champa Back Bel",
+   "category": "backhand",
+   "level": "bridal",
+   "base": "back",
+   "date": "2026-12-08",
+   "svg": "designs/n20261208-05.svg"
+  },
+  {
+   "id": "n20261208-06",
+   "name": "Kashish Back Bel",
+   "category": "backhand",
+   "level": "bridal",
+   "base": "back",
+   "date": "2026-12-08",
+   "svg": "designs/n20261208-06.svg"
+  },
+  {
+   "id": "n20261208-07",
+   "name": "Zafran Back Bel",
+   "category": "backhand",
+   "level": "simple",
+   "base": "back",
+   "date": "2026-12-08",
+   "svg": "designs/n20261208-07.svg"
+  },
+  {
+   "id": "n20261208-08",
+   "name": "Saba Little Bloom",
+   "category": "kids",
+   "level": "simple",
+   "base": "hand",
+   "date": "2026-12-08",
+   "svg": "designs/n20261208-08.svg"
+  },
+  {
+   "id": "n20261208-09",
+   "name": "Gulnar Eid Chaand",
+   "category": "eid",
+   "level": "simple",
+   "base": "hand",
+   "date": "2026-12-08",
+   "svg": "designs/n20261208-09.svg"
+  },
+  {
+   "id": "n20261208-10",
+   "name": "Zafran Mandala",
+   "category": "mandala",
+   "level": "simple",
+   "base": "hand",
+   "date": "2026-12-08",
+   "svg": "designs/n20261208-10.svg"
+  }
+ ]
+}
