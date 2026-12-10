@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Coralport City: Open Drive — Play in browser</title>
+<meta name="description" content="Play Coralport City: Open Drive free in your browser. Walk, drive, missions in a seaside city.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="dragPad"></div>
+
+<!-- ============ HUD (walking + driving) ============ -->
+<div id="hud" class="hidden">
+  <div id="mapWrap"><canvas id="minimap" width="280" height="280"></canvas></div>
+  <div id="mBox" class="hidden"><span class="truck"><svg viewBox="0 0 32 24"><path d="M2 5h17v12H2zM19 9h6l4 4v4H19z"/><circle cx="7" cy="18.5" r="2.6"/><circle cx="24" cy="18.5" r="2.6"/><path d="M0 9h5M0 12h4" stroke="currentColor" stroke-width="1.6"/></svg></span><div><b id="mTitle">Delivery: 0.0 km</b><span id="mInfo"></span></div><i id="mTime"></i></div>
+  <div class="coins"><span class="coin"></span><b id="hCoins">$0</b></div>
+  <div class="hTR">
+    <button class="ic" id="hPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+    <button class="ic" id="hCam" aria-label="Camera"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-2h6l2 2h4v12H3z"/><circle cx="12" cy="13" r="3.4" fill="#0b1320"/></svg><small id="hCamLbl">Chase</small></button>
+    <button class="ic" id="hMissions" aria-label="Missions"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5" stroke="currentColor" stroke-width="2"/></svg><small>Jobs</small></button>
+  </div>
+  <div id="hint" class="hidden"></div>
+  <div id="joy"><div id="joyBase"><i class="ar u"></i><i class="ar d"></i><i class="ar l"></i><i class="ar r"></i><div id="joyKnob"></div></div></div>
+  <button id="bEnter" class="act hidden">ENTER CAR</button>
+  <div id="pedals" class="hidden">
+    <button class="pedal brake" id="bBrake"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M5 6a9 9 0 0 0 0 12M19 6a9 9 0 0 1 0 12M8 8.5a5 5 0 0 0 0 7M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>BRAKE</button>
+    <button class="pedal gas" id="bGas"><svg viewBox="0 0 24 24"><path d="M4 4h9v17H4zM6 6v5h5V6zM13 9l4 2v7a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>GAS</button>
+  </div>
+  <button id="bExit" class="act sm hidden">EXIT</button>
+  <div id="speed" class="hidden"><b id="hKmh">0</b><span id="hUnit">km/h</span></div>
+  <div id="banner" class="hidden"></div>
+</div>
+
+<!-- ============ main menu (neon garage, car on turntable) ============ -->
+<div id="menu" class="hidden">
+  <div class="title"><b>CORALPORT CITY</b><em>Open Drive</em></div>
+  <div class="mCoins"><small>COINS</small><span class="coin"></span><b id="mCoins">0</b><button class="gear" id="mSet" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.6 5.2l-1.9-.4a7 7 0 0 1-.7 1.6l1.1 1.6-1.9 1.9-1.6-1.1a7 7 0 0 1-1.6.7l-.4 1.9h-2.6l-.4-1.9a7 7 0 0 1-1.6-.7l-1.6 1.1-1.9-1.9 1.1-1.6a7 7 0 0 1-.7-1.6l-1.9-.4v-2.6l1.9-.4a7 7 0 0 1 .7-1.6L5.3 7.3l1.9-1.9 1.6 1.1a7 7 0 0 1 1.6-.7l.4-1.9h2.6l.4 1.9a7 7 0 0 1 1.6.7l1.6-1.1 1.9 1.9-1.1 1.6a7 7 0 0 1 .7 1.6l1.9.4z"/></svg></button></div>
+  <div class="mInfo"><small id="mLvl">LEVEL 1</small><i><b id="mLvlBar"></b></i><span class="streak" id="mStreak">0 day streak</span></div>
+  <div class="mBtns">
+    <button class="neo" id="mPlay"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>PLAY</button>
+    <button class="neo" id="mJobs"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="3"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5" stroke="currentColor" stroke-width="2.2"/></svg>MISSIONS</button>
+    <button class="neo" id="mGarage"><svg viewBox="0 0 24 24"><path d="M2 9l10-6 10 6v12H2z"/><path d="M5 11h14M5 14h14M5 17h14M5 20h14" stroke="#0b1320" stroke-width="1.6"/></svg>GARAGE</button>
+    <div class="mRow"><button class="mini" id="mDaily">Daily<i class="dot hidden" id="mDot"></i></button><button class="mini" id="mBonus">Free coins</button><button class="mini" id="mCredits">Credits</button></div>
+  </div>
+  <div class="paintBar"><span class="pl">PAINT COLOUR</span><div id="mSw" class="sw"></div><span class="rot"><svg viewBox="0 0 24 24"><path d="M4 12a8 4 0 0 1 16 0M20 12a8 4 0 0 1-16 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M18 8l2 4-4 0zM6 16l-2-4 4 0z"/></svg>360°<br>ROTATE</span></div>
+  <div class="mCar" id="mCarName"></div>
+</div>
+
+<!-- ============ garage (full car list, upgrades) ============ -->
+<div id="garage" class="hidden">
+  <div class="gTop"><button class="ic" id="gBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.8" fill="none"/></svg></button><div id="gPills" class="gPills"></div><div class="coins sm"><span class="coin"></span><b id="gCoins">0</b></div></div>
+  <div id="gViews" class="gViews"><button data-q="front">Front</button><button data-q="back">Back</button><button data-q="left">Side</button><button data-q="top">Roof</button></div>
+  <button class="ic gArrow" id="gPrev" aria-label="Previous car"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.8" fill="none"/></svg></button>
+  <button class="ic gArrow" id="gNext" aria-label="Next car"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.8" fill="none"/></svg></button>
+  <div id="gInfo"><small id="gKind"></small><div id="gName"></div><p id="gDesc"></p><div id="gStats"></div></div>
+  <div id="gSide"><small id="gPaintName"></small><div id="gSw" class="sw sm"></div><div id="gUpg"></div></div>
+  <button class="btn gold" id="gAct">Drive this car</button>
+  <div class="gHint">Drag to spin 360° · drag up for the roof · pinch to zoom</div>
+</div>
+
+<div id="panel" class="hidden"><div class="sheet"><button class="ic x" id="pClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6"/></svg></button><div id="pBody"></div></div></div>
+<div id="result" class="hidden"><div class="card"><h2 id="rTitle"></h2><p id="rText"></p><div id="rReward"></div><div class="row"><button class="btn" id="rRoam">Free roam</button><button class="btn gold" id="rNext">Next job</button></div><button class="btn sm" id="rDouble">Watch ad: double coins</button></div></div>
+<div id="loading"><div class="title c"><b>CORALPORT CITY</b><em>Open Drive</em></div><i><b id="ldBar"></b></i><small id="ldTxt">Building the city…</small></div>
+<div id="toast"></div>
+<div id="err"></div>
+
+<script src="three.min.js"></script>
+<script src="core.js"></script>
+<script src="models/tex.js"></script>
+<script src="models/props.js"></script>
+<script src="models/lamp.js"></script>
+<script src="models/traffic.js"></script>
+<script src="city.js"></script>
+<script src="game.js"></script>
+<div id="webBar"><a href="../../apps.html">&larr; All apps</a><span class="wk">Keys: WASD / arrows to move &amp; drive &middot; S or Space brake &middot; E enter / exit car &middot; drag mouse to look</span><a href="../../CoralportCity.apk" download>Android APK</a></div>
+<style>
+#webBar{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:9999;display:flex;gap:12px;align-items:center;max-width:96vw;box-sizing:border-box;padding:4px 10px;border-radius:14px;background:rgba(5,10,20,.55);color:#cfd8e6;font:12px/1.3 system-ui,sans-serif;pointer-events:auto;white-space:nowrap;overflow:hidden}
+#webBar a{color:#ffd166;text-decoration:none;font-weight:600}
+#webBar{display:none}
+#menu:not(.hidden) ~ #webBar{display:flex;bottom:86px}
+@media (pointer:coarse),(max-width:700px){#webBar{display:none}}
+#mBonus,#rDouble{display:none!important}
+</style>
+</body>
+</html>
