@@ -20,7 +20,7 @@ li{margin:4px 0}
 
 <div class="card">
 <b>Short version:</b> Rainlark has no account and no sign-up. Your saved cities and settings stay on your phone.
-To show a forecast, the app sends the <b>rounded coordinates</b> of the place (about 1 km precision) to MET Norway's weather service.
+To show a forecast, the app sends the <b>rounded coordinates</b> of the place (about 1 km precision) to MET Norway's weather service (and, for places in the USA or Norway, to the official warning and radar services described below).
 Your location is only read when you tap <i>Use my location</i>. The free version shows ads from Google AdMob, which may collect device data as described below.
 </div>
 
@@ -34,6 +34,11 @@ Your location is only read when you tap <i>Use my location</i>. The free version
 
 <h2>2. Weather data provider (MET Norway)</h2>
 <p>Forecasts come from the <a href="https://api.met.no/">Locationforecast API</a> of the Norwegian Meteorological Institute (MET Norway). To get a forecast, your phone connects directly to <code>api.met.no</code> and sends the rounded latitude/longitude of the place, together with the standard technical data of any internet request (your IP address and an app identifier “Rainlark/version” with the developer contact e-mail, which MET requires). MET Norway's handling of this data is described in the terms and documentation on <a href="https://api.met.no/">api.met.no</a>. Weather data is licensed under CC BY 4.0 (credit: MET Norway).</p>
+<h3>Official weather warnings (USA and Norway only)</h3>
+<p>For saved places in the United States the app asks the U.S. National Weather Service (<code>api.weather.gov</code>, public-domain U.S. government data) for active warnings, and for places in Norway it asks MET Norway's MetAlerts service (<code>api.met.no</code>, CC BY 4.0). Only the rounded coordinates of the place (2 decimals, about 1 km) and the same “Rainlark/version” app identifier are sent. Warnings are shown as issued and cached on your phone.</p>
+<h3>Rain radar map (USA only)</h3>
+<p>For places in the United States, the app loads a radar image from NOAA's National Centers for Environmental Prediction (<code>opengeo.ncep.noaa.gov</code>, public-domain U.S. government data). The request contains the map area around the place (a box several hundred kilometres wide whose centre is rounded to a 0.5° grid, so it shows only the general region, not the exact place) and the usual technical data of an internet request (such as your IP address). The country outlines on the map are bundled in the app (Natural Earth, public domain) and send nothing.</p>
+<p>Moon phase, moonrise/moonset and day length are calculated on your phone; nothing is sent for them. The app does not show air-quality data.</p>
 <p>City names are bundled inside the app from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0); searching cities works offline and sends nothing.</p>
 
 <h2>3. Advertising (Google AdMob)</h2>
@@ -50,7 +55,7 @@ Your location is only read when you tap <i>Use my location</i>. The free version
 <p>Rainlark is a general-audience weather app and is not directed at children under 13. Ads are requested as general-audience ads.</p>
 
 <h2>7. Data security and deletion</h2>
-<p>Connections to MET Norway and Google use HTTPS. To delete all app data, remove saved cities in the app, or use Android Settings → Apps → Rainlark → Storage → Clear data, or uninstall the app.</p>
+<p>Connections to MET Norway, the National Weather Service, NOAA and Google use HTTPS. To delete all app data, remove saved cities in the app, or use Android Settings → Apps → Rainlark → Storage → Clear data, or uninstall the app.</p>
 
 <h2>8. Changes</h2>
 <p>If this policy changes, the new version will be posted on this page with a new date.</p>
