@@ -4,9 +4,9 @@ import { GLTFLoader } from "./vendor/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "./vendor/jsm/environments/RoomEnvironment.js";
 
 export const CARS = [
-  { file: "pickup", name: "Haybale Stake Pickup '77", mood: "Country road", desc: "A boxy 70s farm pickup with a stake-rail bed.", lref: 0.737, def: "#8b1a1f", swatch: "#8b1a1f" },
-  { file: "woodwagon", name: "Brookside Estate '78", mood: "Rainy road", desc: "A square-cut 1978 station wagon with wood-panel sides.", lref: 0.831, def: "#b8941a", swatch: "#b8941a" },
-  { file: "boxyhatch", name: "Pebble Hatch '79", mood: "Night city", desc: "A boxy little late-70s hatchback with square lamps.", lref: 0.565, def: "#5e1518", swatch: "#5e1518" },
+  { file: "pickup", name: "Haybale Stake Pickup '77", mood: "Country road", desc: "A boxy 70s farm pickup with a stake-rail bed.", lref: 0.737, def: "#8e0f16", swatch: "#8e0f16" },
+  { file: "woodwagon", name: "Brookside Estate '78", mood: "Rainy road", desc: "A square-cut 1978 station wagon with wood-panel sides.", lref: 0.831, def: "#9c8400", swatch: "#9c8400" },
+  { file: "boxyhatch", name: "Pebble Hatch '79", mood: "Night city", desc: "A boxy little late-70s hatchback with square lamps.", lref: 0.565, def: "#6a0c14", swatch: "#6a0c14" },
 ];
 const BASE = "assets/models/";
 
@@ -68,7 +68,9 @@ export function start(host, ui) {
     const pivot = new THREE.Group(); root.position.set(-c.x, -box.min.y, -c.z); pivot.add(root); pivot.scale.setScalar(k);
     if (size.x < size.z) pivot.rotation.y = Math.PI / 2; // face the car sideways by default
     let mat = null;
-    root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.material.envMapIntensity = 0.75; if (!mat) mat = o.material; } });
+    // v1.0.4: glossy clear-coat car paint (HDRI reflections on the body) instead of the matte factory material
+    root.traverse(o => { if (o.isMesh) { o.castShadow = false; const m0 = o.material; const pm = new THREE.MeshPhysicalMaterial({ map: m0.map, normalMap: m0.normalMap, roughnessMap: m0.roughnessMap, metalnessMap: m0.metalnessMap, roughness: .62, metalness: .85, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: 1.25 });
+      o.material = pm; if (!mat) mat = pm; } });
     const entry = { pivot, mat, orig: null, mask: null, tex: null, height: size.y * k };
     entry.refl = pivot.clone(true);
     if (mat && mat.map && mat.map.image) {
@@ -91,12 +93,12 @@ export function start(host, ui) {
     const e = cache[i]; if (!e || !e.orig || !e.mask) return;
     const hex = S.paint[i];
     if (!hex) { if (e.mat.map !== e.origMap) { e.mat.map = e.origMap; e.mat.needsUpdate = true; } return; }
-    const col = new THREE.Color(hex); const tr = col.r * 255, tg = col.g * 255, tb = col.b * 255; // hex in sRGB
+    const col = new THREE.Color(hex), PD = .82; const tr = col.r * 255 * PD, tg = col.g * 255 * PD, tb = col.b * 255 * PD; // hex in sRGB, laid down deeper so the paint stays dark under lights
     const o = e.orig.data, m = e.mask, out = e.cx.createImageData(1024, 1024), d = out.data, inv = 1 / CARS[i].lref;
     for (let p = 0; p < o.length; p += 4) {
       const a = m[p] / 255;
       if (a <= 0.01) { d[p] = o[p]; d[p + 1] = o[p + 1]; d[p + 2] = o[p + 2]; d[p + 3] = 255; continue; }
-      const lum = (o[p] * .3 + o[p + 1] * .59 + o[p + 2] * .11) / 255; const f = Math.min(1.6, lum * inv);
+      const lum = (o[p] * .3 + o[p + 1] * .59 + o[p + 2] * .11) / 255; const f = Math.min(1.25, Math.pow(lum * inv, .8));
       d[p] = o[p] + (Math.min(255, tr * f) - o[p]) * a; d[p + 1] = o[p + 1] + (Math.min(255, tg * f) - o[p + 1]) * a; d[p + 2] = o[p + 2] + (Math.min(255, tb * f) - o[p + 2]) * a; d[p + 3] = 255;
     }
     e.cx.putImageData(out, 0, 0);
