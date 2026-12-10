@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wiperlight: Vintage Car Drive — a calm, offline driving game for Android</title>
+<meta name="description" content="Wiperlight is a relaxing offline 3D driving game for Android. Pick one of 11 vintage cars, choose one of 7 quiet roads, and drive through rain, snow and starlight. No race, no timer. Coming soon to Google Play.">
+<meta name="theme-color" content="#0b100e">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://ballsortjoy.github.io/wiperlight/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Wiperlight: Vintage Car Drive">
+<meta property="og:description" content="A calm, offline 3D drive in a vintage car. 7 roads, 11 cars, rain, snow and night. No race, no timer.">
+<meta property="og:url" content="https://ballsortjoy.github.io/wiperlight/">
+<meta property="og:image" content="https://ballsortjoy.github.io/wiperlight/assets/img/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/img/icon-192.png">
+<link rel="stylesheet" href="assets/css/site.css">
+<script type="importmap">{"imports":{"three":"./assets/js/vendor/three.module.min.js"}}</script>
+<link rel="preload" as="image" href="assets/img/hero-poster.jpg">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="top">
+  <a class="brand" href="#top" aria-label="Wiperlight home"><img src="assets/img/icon-192.png" alt="" width="34" height="34"><span>Wiperlight</span></a>
+  <nav aria-label="Sections">
+    <a href="#garage">Cars</a><a href="#roads">Roads</a><a href="#music">Music</a><a href="#features">Features</a>
+  </nav>
+  <a class="btn btn-sm btn-amber" href="https://ballsortjoy.github.io/Wiperlight.apk" download>Download</a>
+</header>
+
+<main id="main">
+<!-- 1. HERO -->
+<section class="hero" aria-labelledby="hero-title">
+  <video class="hero-bg" id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="assets/img/hero-poster.jpg" aria-hidden="true">
+    <source src="assets/video/hero-aurora-drive.mp4" type="video/mp4">
+  </video>
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="hero-inner wrap">
+    <p class="eyebrow">A calm, offline driving game for Android</p>
+    <h1 id="hero-title">Wipers on.<br>World <em>off.</em></h1>
+    <p class="lede">Pick a vintage car, pick a quiet road, and drift through rain, snow and starlight. No race, no timer, nothing to lose.</p>
+    <div class="cta-row">
+      <a class="btn btn-amber" href="https://ballsortjoy.github.io/Wiperlight.apk" download>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Download for Android</a>
+      <a class="btn btn-ghost" href="#watch" id="watchBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+        Watch the drive</a>
+    </div>
+    <p class="fineprint">Free APK · about 19 MB · <span class="soon-inline">Coming soon to Google Play</span></p>
+    <ul class="stats" aria-label="Wiperlight at a glance">
+      <li><b>7</b><span>roads</span></li>
+      <li><b>11</b><span>vintage cars</span></li>
+      <li><b>3</b><span>weathers</span></li>
+      <li><b>0</b><span>timers</span></li>
+    </ul>
+  </div>
+  <a class="scroll-cue" href="#watch" aria-label="Scroll down"><span></span></a>
+</section>
+
+<!-- WATCH -->
+<section class="watch wrap" id="watch" aria-labelledby="watch-title">
+  <div class="sec-head">
+    <p class="kicker">From the driver's seat</p>
+    <h2 id="watch-title">Rain taps the glass. The wipers keep time.</h2>
+    <p>Real footage from the game: the inside camera on Old Pine Road, drops gathering on the windscreen while the wipers sweep them away.</p>
+  </div>
+  <div class="video-frame">
+    <video id="driveVideo" muted loop playsinline controls preload="none" poster="assets/img/watch-poster.jpg" aria-label="Wiperlight gameplay: driving in the rain from the driver's seat">
+      <source src="assets/video/watch-rain-inside.mp4" type="video/mp4">
+    </video>
+  </div>
+</section>
+
+<!-- 2. 3D GARAGE -->
+<section class="garage" id="garage" aria-labelledby="garage-title">
+  <div class="wrap">
+    <div class="sec-head center">
+      <p class="kicker">The garage · real 3D</p>
+      <h2 id="garage-title">Three keys on the hook.</h2>
+      <p>The same models you drive in the game. Drag to walk around them, pinch to look closer.</p>
+    </div>
+  </div>
+  <div class="viewer-stage">
+    <div class="viewer" id="viewer" aria-label="Interactive 3D car. Drag to rotate, pinch or scroll to zoom.">
+      <img class="viewer-poster" id="viewerPoster" src="assets/img/viewer-poster.jpg" alt="Haybale Stake Pickup '77, a 3D car from Wiperlight" width="1280" height="720">
+      <div class="car-tabs" role="tablist" aria-label="Choose a car">
+        <button role="tab" aria-selected="true" data-car="0">Pickup</button>
+        <button role="tab" aria-selected="false" data-car="1">Estate</button>
+        <button role="tab" aria-selected="false" data-car="2">Hatch</button>
+      </div>
+      <div class="viewer-loading" id="viewerLoading" hidden><span></span>Loading 3D car…</div>
+      <p class="viewer-hint" id="viewerHint">Drag to spin · pinch to zoom</p>
+      <p class="viewer-fallback" id="viewerFallback" hidden>3D could not start on this device — here is a picture instead.</p>
+      <div class="car-info">
+        <p class="car-mood" id="carMood">Country road</p>
+        <h3 id="carName">Haybale Stake Pickup '77</h3>
+        <p id="carDesc">A boxy 70s farm pickup with a stake-rail bed.</p>
+        <div class="paint" role="group" aria-label="Paint colour">
+          <button class="sw on" data-paint="#1f4a2c" style="--c:#1f4a2c" aria-label="Factory paint" aria-pressed="true"></button>
+          <button class="sw" data-paint="#5a1622" style="--c:#5a1622" aria-label="Burgundy" aria-pressed="false"></button>
+          <button class="sw" data-paint="#1c3866" style="--c:#1c3866" aria-label="Deep ocean blue" aria-pressed="false"></button>
+          <button class="sw" data-paint="#3c4224" style="--c:#3c4224" aria-label="Deep olive" aria-pressed="false"></button>
+          <button class="sw" data-paint="#3a3f44" style="--c:#3a3f44" aria-label="Charcoal" aria-pressed="false"></button>
+          <button class="sw" data-paint="#e6dcc4" style="--c:#e6dcc4" aria-label="Cream" aria-pressed="false"></button>
+        </div>
+      </div>
+      <button class="pill-btn" id="spinAll" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Spin all cars</span></button>
+    </div>
+  </div>
+  <div class="wrap more-cars">
+    <p>Plus eight more classics in the game:</p>
+    <ul>
+      <li>Rosie Coupe '55</li><li>Harvest Pickup '52</li><li>Homestead Wagon '79</li><li>Finline Convertible '61</li>
+      <li>Sunny Compact '74</li><li>Meadow Camper '63</li><li>Starliner Sedan '57</li><li>Trailmaster 4x4 '66</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 3. ROADS -->
+<section class="roads wrap" id="roads" aria-labelledby="roads-title">
+  <div class="sec-head">
+    <p class="kicker">Seven roads</p>
+    <h2 id="roads-title">Every road keeps its own weather, light and song.</h2>
+    <p>Switch to clear, rain or snow, and day, sunset or night, whenever you like.</p>
+  </div>
+  <div class="road-grid">
+    <article class="road">
+      <img src="assets/img/road-cherry-blossom.jpg" alt="A boxy hatchback on a country lane lined with pink cherry blossom" loading="lazy" width="1280" height="720">
+      <div class="road-body"><span class="tag">Clear · Day</span><h3>Cherry Blossom</h3><p>Petals drift across a sleepy spring lane.</p><p class="song">♪ “Morning Sky” — Centurion_of_war</p></div>
+    </article>
+    <article class="road">
+      <img src="assets/img/road-desert-sunset.jpg" alt="A pickup driving between red canyon walls at sunset" loading="lazy" width="1280" height="720">
+      <div class="road-body"><span class="tag">Clear · Sunset</span><h3>Desert Sunset</h3><p>Red rock and long shadows in the last gold light.</p><p class="song">♪ “Sand Castles” — Juhani Junkala</p></div>
+    </article>
+    <article class="road">
+      <img src="assets/img/road-aurora-night.jpg" alt="A station wagon at night on a snowy road under green northern lights" loading="lazy" width="1280" height="720">
+      <div class="road-body"><span class="tag">Snow · Night</span><h3>Aurora Night</h3><p>Green light ripples over snowy pines.</p><p class="song">♪ “Heavenly Loop” — isaiah658</p></div>
+    </article>
+    <article class="road">
+      <img src="assets/img/road-autumn-forest.jpg" alt="A wood-panel wagon on a road through orange autumn trees" loading="lazy" width="1280" height="720">
+      <div class="road-body"><span class="tag">Clear · Day</span><h3>Autumn Forest</h3><p>Warm leaves tumble over a lazy afternoon.</p><p class="song">♪ “A Place I Call Home” — Juhani Junkala</p></div>
+    </article>
+    <article class="road">
+      <img src="assets/img/road-rainy-city.jpg" alt="A small car on a wet city street at night with lit windows" loading="lazy" width="1280" height="720">
+      <div class="road-body"><span class="tag">Rain · Night</span><h3>Rainy City</h3><p>Neon puddles and windows still lit late.</p><p class="song">♪ “Calm Ambient 1” — cynicmusic</p></div>
+    </article>
+    <article class="road">
+      <img src="assets/img/road-coastal-morning.jpg" alt="A pickup on a coastal road in soft morning fog" loading="lazy" width="1280" height="720">
+      <div class="road-body"><span class="tag">Clear · Morning fog</span><h3>Coastal Morning</h3><p>Sea air, cliffs and a soft grey haze.</p><p class="song">♪ “Peaceful Days” — Juhani Junkala</p></div>
+    </article>
+    <article class="road">
+      <img src="assets/img/road-old-pine.jpg" alt="A station wagon on a forest road between tall pines" loading="lazy" width="1280" height="720">
+      <div class="road-body"><span class="tag">Rain · Day</span><h3>Old Pine Road</h3><p>A classic forest road that was made for rain.</p><p class="song">♪ “Rain on the Pines” — made in the game</p></div>
+    </article>
+    <article class="road road-radio">
+      <div class="road-body">
+        <span class="tag">Radio</span><h3>Five radio stations</h3>
+        <p>Prefer a different mood? Flip the dial between five calm instrumental stations.</p>
+        <ul class="radio-list"><li>Slow Stride</li><li>Calm Piano</li><li>Dream</li><li>Innocence</li><li>Childhood Friends</li></ul>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- MUSIC -->
+<section class="music wrap" id="music" aria-labelledby="music-title">
+  <div class="music-grid">
+    <div class="sec-head">
+      <p class="kicker">The soundtrack</p>
+      <h2 id="music-title">A quiet song for every road.</h2>
+      <p>Each road plays its own calm instrumental track. Have a listen — these are short excerpts of the songs in the game.</p>
+    </div>
+    <div class="player" id="player">
+      <audio id="audio" preload="none"></audio>
+      <div class="player-top">
+        <button class="pbtn" id="pPrev" aria-label="Previous song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M19 5 9 12l10 7z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+        <button class="pbtn pplay" id="pPlay" aria-label="Play"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>
+        <button class="pbtn" id="pNext" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v14M5 5l10 7-10 7z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+        <div class="now">
+          <p class="now-road" id="pRoad">Cherry Blossom</p>
+          <p class="now-title" id="pTitle">“Morning Sky” · Centurion_of_war</p>
+        </div>
+        <span class="ptime" id="pTime">0:00 / 0:50</span>
+      </div>
+      <canvas class="wave" id="pWave" height="72" aria-hidden="true"></canvas>
+      <input class="seek" id="pSeek" type="range" min="0" max="1000" value="0" aria-label="Song position">
+      <ol class="tracks" id="pTracks"></ol>
+    </div>
+  </div>
+  <p class="music-credit">All six road songs are CC0 (public domain dedication) from OpenGameArt.org. Excerpts about 50 seconds long; full songs play in the game. Old Pine Road's “Rain on the Pines” is generated live inside the game, so it is not in this player.</p>
+</section>
+
+<!-- 4. FEATURES -->
+<section class="features" id="features" aria-labelledby="features-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">Made for slowing down</p>
+      <h2 id="features-title">Small comforts for a long, quiet drive.</h2>
+    </div>
+    <div class="feat-grid">
+      <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M4.5 16.5l5.4-3.2M19.5 16.5l-5.4-3.2"/></svg><h3>Relax autopilot</h3><p>Let the car steer itself. You just watch the road and listen.</p></div>
+      <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><h3>Sleep timer</h3><p>15, 30 or 60 minutes — the sound fades out slowly as you drift off.</p></div>
+      <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15l2-6h14l2 6v3H3z"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="16.5" cy="18" r="1.5"/><path d="M12 2.5a9.5 3 0 0 1 9 3"/></svg><h3>Inside &amp; outside camera</h3><p>Sit in the driver's seat with the dashboard, or swipe to spin a full 360° around the car.</p></div>
+      <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a9 9 0 0 1 18 0"/><path d="M12 18 6 9.5"/><path d="M8 4.5v2M15 3v2M18 7v2"/></svg><h3>Rain &amp; snow on the glass</h3><p>Drops and flakes land on the windscreen and the wipers clear them away.</p></div>
+      <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg><h3>Postcards</h3><p>Pause on a pretty view, add a frame and a filter, and share it.</p></div>
+      <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="10" r="2"/><circle cx="10" cy="5.5" r="2"/><circle cx="14" cy="5.5" r="2"/><circle cx="18" cy="10" r="2"/><path d="M12 11c-3 0-5.5 4-5.5 6.5 0 2 2 2.5 5.5 2.5s5.5-.5 5.5-2.5C17.5 15 15 11 12 11z"/></svg><h3>A pet in the passenger seat</h3><p>Bring a dog, a cat or a corgi along for the ride.</p></div>
+      <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h3l2-5 3 10 2-5h6"/></svg><h3>Breathing drive</h3><p>A slow drive with a gentle 4-4-6 breathing guide.</p></div>
+      <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 8.5a14 14 0 0 1 19 0M5.5 12a9.5 9.5 0 0 1 13 0M8.5 15.5a5 5 0 0 1 7 0"/><path d="M3 3l18 18"/><circle cx="12" cy="19" r="1"/></svg><h3>Fully offline</h3><p>No account and no signal needed. Drive on a plane, in a tent, anywhere.</p></div>
+      <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M2.5 9v6M21.5 9v6"/></svg><h3>Portrait or landscape</h3><p>Hold your phone either way — the game fits itself to the screen.</p></div>
+    </div>
+    <div class="moments">
+      <figure><img src="assets/img/moment-dashboard.jpg" alt="Driver's seat view in the rain: round gauges, steering wheel and a wiper on the wet windscreen" loading="lazy" width="960" height="540"><figcaption>Round gauges, a big wheel and the wipers at work</figcaption></figure>
+      <figure><img src="assets/img/moment-pet.jpg" alt="A puppy riding on the passenger side while rain spots the windscreen" loading="lazy" width="960" height="540"><figcaption>A co-pilot who never complains</figcaption></figure>
+      <figure><img src="assets/img/moment-snow-inside.jpg" alt="Snow falling on the windscreen at night, northern lights ahead" loading="lazy" width="960" height="540"><figcaption>Snowflakes settling on the windscreen</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 5. DOWNLOAD -->
+<section class="download wrap" id="download" aria-labelledby="download-title">
+  <div class="dl-card">
+    <img class="dl-icon" src="assets/img/icon-192.png" alt="Wiperlight app icon" width="96" height="96" loading="lazy">
+    <div class="dl-text">
+      <h2 id="download-title">Take the slow road tonight.</h2>
+      <p>Wiperlight is free to play, with ads. Banner ads show on menu screens only; an occasional full-screen ad can appear when you switch roads, but never in Relax mode or with the sleep timer on.</p>
+      <div class="cta-row">
+        <a class="btn btn-amber" href="https://ballsortjoy.github.io/Wiperlight.apk" download>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Download APK (~19 MB)</a>
+        <span class="soon-badge" role="note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v17l9-8.5z" fill="currentColor" opacity=".55"/><path d="M5 3.5l9 8.5 3.5-3.4z" fill="currentColor" opacity=".8"/><path d="M5 20.5l9-8.5 3.5 3.4z" fill="currentColor" opacity=".7"/><path d="M17.5 8.6 21 11v2l-3.5 2.4L14 12z" fill="currentColor"/></svg>
+          <span><small>Coming soon to</small>Google Play</span>
+        </span>
+      </div>
+      <details class="howto">
+        <summary>How to install the APK on Android</summary>
+        <ol>
+          <li>Tap <b>Download APK</b> and open the file when it finishes.</li>
+          <li>If Android asks, allow your browser to <b>install unknown apps</b>.</li>
+          <li>Google Play Protect may offer to scan the app first — let it scan, then tap <b>Install</b>.</li>
+        </ol>
+      </details>
+      <p class="dl-links"><a href="privacy-policy.html">Privacy policy</a> · Package <code>com.awaiskhan.wiperlight</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="credits wrap" aria-labelledby="credits-title">
+  <h2 id="credits-title">Credits</h2>
+  <div class="credit-cols">
+    <div>
+      <h3>Music</h3>
+      <p>All songs are CC0 (public domain dedication) tracks from OpenGameArt.org. Thank you to the artists.</p>
+      <ul>
+        <li>“Morning Sky” — Centurion_of_war</li>
+        <li>“Sand Castles”, “A Place I Call Home”, “Peaceful Days”, “Innocence”, “Childhood Friends” (JRPG Pack #4 Calm) — Juhani Junkala</li>
+        <li>“Heavenly Loop”, “Slow Stride” — isaiah658</li>
+        <li>“Calm Ambient 1 (Synthwave 4k)”, “Calm Piano 1 (Vaporware)” — cynicmusic (The Cynic Project)</li>
+        <li>“Dream (Ambience)” — TokyoGeisha</li>
+        <li>“Rain on the Pines”, rain, wind and engine sounds — made in the game</li>
+      </ul>
+    </div>
+    <div>
+      <h3>3D cars</h3>
+      <p>The three realistic cars are CC0 1.0 models from the Mint free 3D model library (mint.gg), repainted with no badges or logos:</p>
+      <ul>
+        <li>Haybale Stake Pickup — “1980s Square Body Pickup”</li>
+        <li>Brookside Estate — “Wood Panel Station Wagon”</li>
+        <li>Pebble Hatch — “1980s Boxy Hatchback”</li>
+      </ul>
+      <p>The other eight cars, all roads and all art are original. No real car brands or logos. 3D viewer built with three.js (MIT licence).</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap foot-inner">
+    <a class="brand" href="#top"><img src="assets/img/icon-192.png" alt="" width="28" height="28" loading="lazy"><span>Wiperlight: Vintage Car Drive</span></a>
+    <p><a href="privacy-policy.html">Privacy policy</a> · <a href="mailto:alijan300463@gmail.com">alijan300463@gmail.com</a></p>
+    <p class="muted">© 2026 Wiperlight. Coming soon to Google Play.</p>
+  </div>
+</footer>
+
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>
