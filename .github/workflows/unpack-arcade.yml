@@ -1,0 +1,37 @@
+name: Unpack arcade site
+
+on:
+  push:
+    paths:
+      - 'arcade.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack arcade.zip into arcade/
+        run: |
+          test -f arcade.zip || { echo "no arcade.zip"; exit 0; }
+          rm -rf arcade
+          mkdir arcade
+          unzip -q arcade.zip -d arcade
+          git rm -q --cached arcade.zip
+          rm arcade.zip
+          echo "files: $(find arcade -type f | wc -l)"
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A arcade
+          git commit -q -m "Publish JoltJoy arcade (2000 games)" || echo "nothing to commit"
+          git push
+      - name: Ask Pages to rebuild (backup)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || true
