@@ -1,0 +1,342 @@
+[
+ {
+  "title": "Night Shift",
+  "provider": "gamedistribution",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "DONT SPLASH",
+  "provider": "gamedistribution",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "Brainrot Escape: Diamond Quest",
+  "provider": "gamedistribution",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "Night Checkpoint",
+  "provider": "gamedistribution",
+  "reason": "unsafe-desc:gore"
+ },
+ {
+  "title": "Blood & Bronze",
+  "provider": "gamedistribution",
+  "reason": "unsafe:blood"
+ },
+ {
+  "title": "Mall Escape: Backrooms Files",
+  "provider": "gamedistribution",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "Murder Mystery 2 Online",
+  "provider": "gamedistribution",
+  "reason": "unsafe:killer"
+ },
+ {
+  "title": "Ghost Hunt: Spirit Scanner",
+  "provider": "gamedistribution",
+  "reason": "unsafe:killer"
+ },
+ {
+  "title": "Patient Zero: Escape",
+  "provider": "gamedistribution",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "Backrooms Craft",
+  "provider": "gamedistribution",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "ENDLESS",
+  "provider": "gamedistribution",
+  "reason": "unsafe:scary"
+ },
+ {
+  "title": "The Boyfriend Makeover Game",
+  "provider": "gamedistribution",
+  "reason": "unsafe:dating"
+ },
+ {
+  "title": "terror in backrooms valley",
+  "provider": "gamedistribution",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "Date Night #GRWM",
+  "provider": "gamedistribution",
+  "reason": "unsafe:dating"
+ },
+ {
+  "title": "GIN RUMMY",
+  "provider": "gamedistribution",
+  "reason": "unsafe:poker"
+ },
+ {
+  "title": "Spooky Block Blast",
+  "provider": "gamedistribution",
+  "reason": "unsafe:scary"
+ },
+ {
+  "title": "Shadows of the Forest: Reign of Triduja",
+  "provider": "gamedistribution",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "Skibidi Titans Hide And Seek",
+  "provider": "gamedistribution",
+  "reason": "trademark:skibidi"
+ },
+ {
+  "title": "Topsy Turvy",
+  "provider": "gamedistribution",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "Asylum: Baldi Granny Slender",
+  "provider": "gamedistribution",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "Garten Of BanBan 1 Escape",
+  "provider": "gamedistribution",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "MIDNIGHT AT MOONBEAM",
+  "provider": "gamemonetize",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "Route Z",
+  "provider": "gamemonetize",
+  "reason": "unsafe-desc:blood"
+ },
+ {
+  "title": "Evac Street",
+  "provider": "gamemonetize",
+  "reason": "unsafe-desc:gore"
+ },
+ {
+  "title": "Mimic Mart",
+  "provider": "gamemonetize",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "Lurk",
+  "provider": "gamemonetize",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "Midnight House",
+  "provider": "gamemonetize",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "Undead Walking 2",
+  "provider": "gamemonetize",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "Hush Maze: Horror Escape",
+  "provider": "gamemonetize",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "Roblox Hero City Adventure",
+  "provider": "gamemonetize",
+  "reason": "trademark:roblox"
+ },
+ {
+  "title": "Gravepowder",
+  "provider": "gamemonetize",
+  "reason": "unsafe:blood"
+ },
+ {
+  "title": "One Last Clown",
+  "provider": "gamemonetize",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "Scary Toilet Monster Game",
+  "provider": "gamemonetize",
+  "reason": "unsafe:scary"
+ },
+ {
+  "title": "Body Evolution Game",
+  "provider": "gamemonetize",
+  "reason": "unsafe:adult"
+ },
+ {
+  "title": "Crazy Geometry dash",
+  "provider": "gamemonetize",
+  "reason": "trademark:geometry dash"
+ },
+ {
+  "title": "Batman Chase",
+  "provider": "gamemonetize",
+  "reason": "trademark:batman"
+ },
+ {
+  "title": "Dead City: Zombie Survival",
+  "provider": "gamemonetize",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "Animals Brick",
+  "provider": "gamemonetize",
+  "reason": "unsafe:casino"
+ },
+ {
+  "title": "Poppy Playtime: Impostor Hunt",
+  "provider": "gamemonetize",
+  "reason": "trademark:poppy playtime"
+ },
+ {
+  "title": "Warehouse Tetris 3D",
+  "provider": "gamemonetize",
+  "reason": "trademark:tetris"
+ },
+ {
+  "title": "Skibidi Vent Jumper",
+  "provider": "gamemonetize",
+  "reason": "trademark:skibidi"
+ },
+ {
+  "title": "Holdem Royale",
+  "provider": "gamemonetize",
+  "reason": "unsafe:poker"
+ },
+ {
+  "title": "Halloween Football Championship",
+  "provider": "gamemonetize",
+  "reason": "unsafe-desc:blood"
+ },
+ {
+  "title": "Scary Granny: Horror Maze Escape",
+  "provider": "gamemonetize",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "Grave Blast",
+  "provider": "gamemonetize",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "Verity Block Survival",
+  "provider": "gamemonetize",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "F.E.A.R.: Silent Facility",
+  "provider": "gamemonetize",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "Destroy Minecraft",
+  "provider": "gamemonetize",
+  "reason": "trademark:minecraft"
+ },
+ {
+  "title": "Call of Duty Modern Warfare 4: Beat Em Up",
+  "provider": "gamemonetize",
+  "reason": "trademark:call of duty"
+ },
+ {
+  "title": "Autumn Cottage Connect",
+  "provider": "gamemonetize",
+  "reason": "unsafe:adult"
+ },
+ {
+  "title": "Minecraft × Counter Strike: 2.5D FPS",
+  "provider": "gamemonetize",
+  "reason": "trademark:minecraft"
+ },
+ {
+  "title": "GTA VI: Beat Em Up",
+  "provider": "gamemonetize",
+  "reason": "trademark:gta"
+ },
+ {
+  "title": "Monster Versus Human",
+  "provider": "gamemonetize",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "Night Silk Dark City Fashionistas",
+  "provider": "gamemonetize",
+  "reason": "unsafe-desc:blood"
+ },
+ {
+  "title": "Toca: Hidden Stars",
+  "provider": "gamemonetize",
+  "reason": "trademark:toca"
+ },
+ {
+  "title": "A Mimicry of Life",
+  "provider": "gamemonetize",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "RequiemNoire",
+  "provider": "gamemonetize",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "Hollow Knight Silksong Game",
+  "provider": "gamemonetize",
+  "reason": "unsafe:blood"
+ },
+ {
+  "title": "Drunk Basket",
+  "provider": "gamemonetize",
+  "reason": "unsafe:drunk"
+ },
+ {
+  "title": "Labubu Miner",
+  "provider": "gamemonetize",
+  "reason": "trademark:labubu"
+ },
+ {
+  "title": "Diner in the Storm",
+  "provider": "gamemonetize",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "Haunted House Idle",
+  "provider": "gamemonetize",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "Creepy Spa for Little Monsters",
+  "provider": "gamemonetize",
+  "reason": "unsafe:creepy"
+ },
+ {
+  "title": "Barbie unicorn dress up",
+  "provider": "gamemonetize",
+  "reason": "trademark:barbie"
+ },
+ {
+  "title": "Toca Coloring Book",
+  "provider": "gamemonetize",
+  "reason": "trademark:toca"
+ },
+ {
+  "title": "Night Shift at Block 13",
+  "provider": "gamemonetize",
+  "reason": "unsafe:horror"
+ },
+ {
+  "title": "Hype Master",
+  "provider": "gamemonetize",
+  "reason": "unsafe:adult"
+ },
+ {
+  "title": "Bedroom Defense",
+  "provider": "gamemonetize",
+  "reason": "unsafe:horror"
+ }
+]
