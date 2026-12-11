@@ -1,0 +1,54 @@
+name: Arcade daily games update
+
+on:
+  schedule:
+    - cron: '37 21 * * *'   # 21:37 UTC = about 2:37 AM PKT
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: arcade-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch new popular games + real trending
+        working-directory: arcade-src
+        run: |
+          BEFORE=$(find ../arcade/g -mindepth 1 -maxdepth 1 -type d | wc -l)
+          echo "BEFORE=$BEFORE" >> $GITHUB_ENV
+          python3 tools/auto_update.py --max-new 25
+      - name: Build site + tracking + link check
+        working-directory: arcade-src
+        run: |
+          python3 tools/build_site.py --site-url https://ballsortjoy.github.io/arcade/ --base-path /arcade/
+          python3 tools/add_tracking.py --ga G-9VJRC0FD8D --gsc TSP1LEUpXx3YOaQGfls_Si7tQBHCzi7NMK2v57LMmfQ
+          python3 tools/check_links.py
+          AFTER=$(find site/g -mindepth 1 -maxdepth 1 -type d | wc -l)
+          echo "games before=$BEFORE after=$AFTER"
+          if [ "$AFTER" -lt "$BEFORE" ]; then echo "Game count dropped - not publishing"; exit 1; fi
+          test -f site/index.html
+      - name: Publish into arcade/
+        run: |
+          rm -rf arcade
+          mv arcade-src/site arcade
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A arcade arcade-src/data
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -q -m "Daily games update"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+      - name: Ask Pages to rebuild (backup)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || true

@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'arcade.zip'
+      - 'arcade-src.zip'
   workflow_dispatch:
 
 permissions:
@@ -15,22 +16,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unpack arcade.zip into arcade/
+      - name: Unpack arcade.zip into arcade/ and arcade-src.zip into arcade-src/
         run: |
-          test -f arcade.zip || { echo "no arcade.zip"; exit 0; }
-          rm -rf arcade
-          mkdir arcade
-          unzip -q arcade.zip -d arcade
-          git rm -q --cached arcade.zip
-          rm arcade.zip
-          echo "files: $(find arcade -type f | wc -l)"
+          for pair in "arcade.zip:arcade" "arcade-src.zip:arcade-src"; do
+            z=${pair%%:*}; d=${pair##*:}
+            if [ -f "$z" ]; then
+              rm -rf "$d"; mkdir "$d"; unzip -q "$z" -d "$d"
+              git rm -q --cached "$z"; rm "$z"
+              echo "$d files: $(find "$d" -type f | wc -l)"
+            fi
+          done
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A arcade
-          git commit -q -m "Publish JoltJoy arcade (2000 games)" || echo "nothing to commit"
-          git push
+          git add -A
+          git commit -q -m "Publish JoltJoy arcade" || echo "nothing to commit"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
       - name: Ask Pages to rebuild (backup)
         env:
           GH_TOKEN: ${{ github.token }}
