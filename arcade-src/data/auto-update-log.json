@@ -1027,5 +1027,348 @@
     "reason": "auto-knockoff:clash"
    }
   ]
+ },
+ {
+  "date": "2026-12-11",
+  "before": 2074,
+  "after": 2099,
+  "added": 25,
+  "removed": [],
+  "feed_counts": {
+   "gm_hotgames": 101,
+   "gm_mostplayed": 101,
+   "gm_newest": 101,
+   "gd_newest": 200
+  },
+  "trending": 132,
+  "new_titles": [
+   "Golf Battle",
+   "Dune Surfer 3d",
+   "Teen Titans Go ! Swamp Attack",
+   "Mini Switcher",
+   "Pop It Now",
+   "Flappy Poppy",
+   "Warfare Area",
+   "Golf king 3D",
+   "Perfect Tongue",
+   "Bandits Bane",
+   "Stickman Ghost Online",
+   "Save the Kitten",
+   "Ultimate Flying Car",
+   "Bentley Supersports Convertible Puzzle",
+   "Tiles Hop: EDM Rush!",
+   "Maritime Sniper",
+   "SoniK Run",
+   "Relic Runway",
+   "Red boy and Blue Girl Forest Adventure",
+   "Car Eats Car: Dungeon Adventure",
+   "Correct Math",
+   "Zumba Mania",
+   "Friday Night Funkin VS Garcello",
+   "Brain Test: IQ Challenge",
+   "Cyber Truck Drive Simulator"
+  ],
+  "excluded_today": [
+   {
+    "title": "Undead Walking 2",
+    "provider": "gamemonetize",
+    "reason": "unsafe:horror"
+   },
+   {
+    "title": "Drunk Basket",
+    "provider": "gamemonetize",
+    "reason": "unsafe:drunk"
+   },
+   {
+    "title": "Diner in the Storm",
+    "provider": "gamemonetize",
+    "reason": "unsafe:horror"
+   },
+   {
+    "title": "Ember Boy and Ripple Girl",
+    "provider": "gamemonetize",
+    "reason": "auto-knockoff:ember boy"
+   },
+   {
+    "title": "Dinosaur Park Jurassic Dino World",
+    "provider": "gamemonetize",
+    "reason": "auto-knockoff:jurassic"
+   },
+   {
+    "title": "Fiva 26: Soccer",
+    "provider": "gamemonetize",
+    "reason": "auto-knockoff:fiva"
+   },
+   {
+    "title": "Good Guys & Bad Boys Zombie Survival GUI",
+    "provider": "gamemonetize",
+    "reason": "auto-unsafe:zombie"
+   },
+   {
+    "title": "Naughty Baby Prankster",
+    "provider": "gamemonetize",
+    "reason": "auto-unsafe:naughty"
+   },
+   {
+    "title": "Zombie Grave Yard",
+    "provider": "gamemonetize",
+    "reason": "auto-unsafe:zombie"
+   },
+   {
+    "title": "Dead Paradise",
+    "provider": "gamemonetize",
+    "reason": "auto-unsafe:dead"
+   },
+   {
+    "title": "Break a Lucky Blocks: Catch Brainrots",
+    "provider": "gamemonetize",
+    "reason": "auto-unsafe:brainrot"
+   },
+   {
+    "title": "Pixel gun apocalypse 9",
+    "provider": "gamemonetize",
+    "reason": "auto-unsafe:apocalypse"
+   },
+   {
+    "title": "Zombie Catchers",
+    "provider": "gamemonetize",
+    "reason": "auto-unsafe:zombie"
+   },
+   {
+    "title": "Deadly Zombie Virus",
+    "provider": "gamemonetize",
+    "reason": "auto-unsafe:zombie"
+   },
+   {
+    "title": "Not Drunk Yet!",
+    "provider": "gamemonetize",
+    "reason": "unsafe:drunk"
+   },
+   {
+    "title": "Escape Police for Brainrots",
+    "provider": "gamemonetize",
+    "reason": "auto-unsafe:brainrot"
+   },
+   {
+    "title": "Escape Waves for Lucky Blocks",
+    "provider": "gamemonetize",
+    "reason": "auto-unsafe:brainrot"
+   },
+   {
+    "title": "Mexico Rex 2",
+    "provider": "gamemonetize",
+    "reason": "unsafe:blood"
+   },
+   {
+    "title": "Short Ride",
+    "provider": "gamemonetize",
+    "reason": "unsafe:adult"
+   },
+   {
+    "title": "Pubg Hack",
+    "provider": "gamemonetize",
+    "reason": "trademark:pubg"
+   },
+   {
+    "title": "My Talking Sprunki",
+    "provider": "gamemonetize",
+    "reason": "trademark:sprunki"
+   },
+   {
+    "title": "Pou Online",
+    "provider": "gamemonetize",
+    "reason": "trademark:pou"
+   },
+   {
+    "title": "Zombie Bears Night Shooting",
+    "provider": "gamemonetize",
+    "reason": "auto-unsafe:zombie"
+   },
+   {
+    "title": "Among Us Online Edition",
+    "provider": "gamemonetize",
+    "reason": "trademark:among us"
+   },
+   {
+    "title": "Minecraft Remake",
+    "provider": "gamemonetize",
+    "reason": "trademark:minecraft"
+   },
+   {
+    "title": "Baldi's Basics v1.4.3",
+    "provider": "gamemonetize",
+    "reason": "auto-knockoff:baldi"
+   },
+   {
+    "title": "Talking Tom Gold Run Online",
+    "provider": "gamemonetize",
+    "reason": "trademark:talking tom"
+   },
+   {
+    "title": "Push the Crazy Crowd : Stickman Clash 3D",
+    "provider": "gamemonetize",
+    "reason": "auto-knockoff:clash"
+   },
+   {
+    "title": "Among Us Space Rush",
+    "provider": "gamemonetize",
+    "reason": "trademark:among us"
+   },
+   {
+    "title": "Squid Game Challenge 3D",
+    "provider": "gamemonetize",
+    "reason": "trademark:squid game"
+   },
+   {
+    "title": "Among Us Christmas Run",
+    "provider": "gamemonetize",
+    "reason": "trademark:among us"
+   },
+   {
+    "title": "MineStrike.fun",
+    "provider": "gamemonetize",
+    "reason": "auto-unsafe:zombie"
+   },
+   {
+    "title": "Squid Game Green Light Red Light Hints",
+    "provider": "gamemonetize",
+    "reason": "trademark:squid game"
+   },
+   {
+    "title": "Shooting Blocky Combat Swat GunGame Survival",
+    "provider": "gamemonetize",
+    "reason": "unsafe:blood"
+   },
+   {
+    "title": "Red Impostor vs. Crew",
+    "provider": "gamemonetize",
+    "reason": "auto-unsafe:kill"
+   },
+   {
+    "title": "Slap The Rat",
+    "provider": "gamemonetize",
+    "reason": "thin-description"
+   },
+   {
+    "title": "Noob vs Zombie",
+    "provider": "gamemonetize",
+    "reason": "auto-unsafe:zombie"
+   },
+   {
+    "title": "Bottle Avenger Royale",
+    "provider": "gamemonetize",
+    "reason": "auto-unsafe:zombie"
+   },
+   {
+    "title": "Temple Run 2",
+    "provider": "gamemonetize",
+    "reason": "trademark:temple run"
+   },
+   {
+    "title": "Super Mario Run",
+    "provider": "gamemonetize",
+    "reason": "trademark:mario"
+   },
+   {
+    "title": "Squid Game Hidden",
+    "provider": "gamemonetize",
+    "reason": "trademark:squid game"
+   },
+   {
+    "title": "Candy Crush Saga King",
+    "provider": "gamemonetize",
+    "reason": "auto-knockoff:candy crush"
+   },
+   {
+    "title": "Mine-Craft.io",
+    "provider": "gamemonetize",
+    "reason": "auto-unsafe:zombie"
+   },
+   {
+    "title": "Squid Game Online Multiplayer",
+    "provider": "gamemonetize",
+    "reason": "trademark:squid game"
+   },
+   {
+    "title": "Squid Game Dalgona Candy 3D",
+    "provider": "gamemonetize",
+    "reason": "trademark:squid game"
+   },
+   {
+    "title": "Super Mario Run 2",
+    "provider": "gamemonetize",
+    "reason": "trademark:mario"
+   },
+   {
+    "title": "Red and Blue Stickman Huggy",
+    "provider": "gamemonetize",
+    "reason": "trademark:huggy"
+   },
+   {
+    "title": "Spider Man Rescue Online",
+    "provider": "gamemonetize",
+    "reason": "trademark:spider man"
+   },
+   {
+    "title": "Noob vs Zombie 2",
+    "provider": "gamemonetize",
+    "reason": "auto-unsafe:zombie"
+   },
+   {
+    "title": "Sonic Jump Fever 2",
+    "provider": "gamemonetize",
+    "reason": "trademark:sonic"
+   },
+   {
+    "title": "Fireboy Watergirl Island Survival 3",
+    "provider": "gamemonetize",
+    "reason": "auto-knockoff:fireboy"
+   },
+   {
+    "title": "Stickman Gun Shooter 3D",
+    "provider": "gamemonetize",
+    "reason": "unsafe-desc:blood"
+   },
+   {
+    "title": "Super Mario Bros Movie",
+    "provider": "gamemonetize",
+    "reason": "trademark:mario"
+   },
+   {
+    "title": "Subway Surfers In Berlin",
+    "provider": "gamemonetize",
+    "reason": "auto-knockoff:subway"
+   },
+   {
+    "title": "LadyBug Jigsaw Puzzle Collection",
+    "provider": "gamemonetize",
+    "reason": "trademark:ladybug"
+   },
+   {
+    "title": "Squid Game.io",
+    "provider": "gamemonetize",
+    "reason": "trademark:squid game"
+   },
+   {
+    "title": "Momo Horror Story",
+    "provider": "gamemonetize",
+    "reason": "unsafe:horror"
+   },
+   {
+    "title": "Stickman Simulator: Final Battle!!",
+    "provider": "gamemonetize",
+    "reason": "unsafe-desc:blood"
+   },
+   {
+    "title": "Temple Quest",
+    "provider": "gamemonetize",
+    "reason": "auto-knockoff:temple"
+   },
+   {
+    "title": "Subway Clash 3D",
+    "provider": "gamemonetize",
+    "reason": "auto-knockoff:clash"
+   }
+  ]
  }
 ]
