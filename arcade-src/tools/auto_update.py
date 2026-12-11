@@ -57,6 +57,13 @@ def main():
     n_before = len(games)
     for g in games:                      # first-import games get a date once
         g.setdefault("date_added", "2026-12-10")
+    from fetch_games import REAL_POLITICIANS   # drop existing games named after real politicians
+    def _political(t):
+        t = (t or "").lower()
+        return any(re.search(r"(?<![a-z0-9])" + re.escape(w) + r"(?![a-z0-9])", t) for w in REAL_POLITICIANS)
+    removed = [g["title"] for g in games if _political(g.get("title"))]
+    games = [g for g in games if not _political(g.get("title"))]
+    n_before = len(games)
     pids = {(g["provider"], g["pid"]) for g in games}
     urls = {ukey(g["url"]) for g in games}
     titles = {norm_key(g["title"]): g["slug"] for g in games}
@@ -111,7 +118,7 @@ def main():
             if not x: continue
             sl = url2slug.get(ukey(x["url"])) or titles.get(norm_key(x["title"]))
             if sl and sl not in trend: trend.append(sl)
-    summary = {"date": today, "before": n_before, "after": len(games), "added": len(added),
+    summary = {"date": today, "before": n_before, "after": len(games), "added": len(added), "removed": removed,
                "feed_counts": counts, "trending": len(trend),
                "new_titles": [g["title"] for g in added], "excluded_today": excluded[:60]}
     if not a.dry_run:

@@ -28,6 +28,12 @@ TRADEMARKS = ["among us", "minecraft", "squid game", "gta", "grand theft", "pubg
               "geometry dash", "flappy bird", "slither", "agar.io", "wednesday addams",
               "stumble guys", "fall guys", "bluey", "cocomelon", "sprunki", "incredibox", "labubu", "garten of banban",
               "pou", "talking tom", "kirby", "pikmin", "toca", "hamster kombat", "netflix", "tiktok", "youtube"]
+# Real political figures (living or historical): no games named after them, per Dec 10 decision
+# after 'Funny Putin Face' slipped into the 'New this week' row.
+REAL_POLITICIANS = ["putin", "trump", "donald trump", "biden", "joe biden", "obama", "barack obama",
+                    "zelensky", "volodymyr zelensky", "kim jong", "xi jinping", "modi", "narendra modi",
+                    "erdogan", "netanyahu", "benjamin netanyahu", "hitler", "stalin", "mussolini",
+                    "lukashenko", "assad", "bolsonaro", "milei", "macron", "scholz", "merkel", "boris johnson"]
 
 CAT_MAP = {
     "action": "Action", "shooting": "Shooting", "shooter": "Shooting", "racing": "Racing", "driving": "Racing",
@@ -84,6 +90,9 @@ def reason_excluded(g):
     for w in TRADEMARKS:
         if re.search(r"(?<![a-z0-9])" + re.escape(w) + r"(?![a-z0-9])", t):
             return "trademark:" + w
+    for w in REAL_POLITICIANS:
+        if re.search(r"(?<![a-z0-9])" + re.escape(w) + r"(?![a-z0-9])", t):
+            return "political:" + w
     if not g["url"].startswith("https://") or not g["thumb"].startswith("https://"):
         return "not-https"
     if len(g["description"]) < 30:
