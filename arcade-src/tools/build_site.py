@@ -42,6 +42,11 @@ CAT_BLURB = {
     "Strategy": "Plan, defend and conquer in tower-defence and strategy games.",
     "Cooking": "Cook, bake and serve customers in kitchen and restaurant games.",
 }
+# Earning order (Dec 12, 2026): only GameMonetize games earn for us (GM publisher account approved; no GD publisher
+# account), so every list shows GameMonetize games first and GameDistribution games after them. Stable: the
+# existing order inside each provider group is kept. No game is removed.
+GM_FIRST = "gamemonetize"
+def gm_first(lst): return sorted(lst, key=lambda g: g["provider"] != GM_FIRST)
 PROVIDER_NAME = {"gamemonetize": "GameMonetize", "gamedistribution": "GameDistribution"}
 
 def esc(s): return html.escape(str(s or ""), quote=True)
@@ -130,7 +135,7 @@ def main():
     N_TXT = f"{(n // 100) * 100:,}+" if n % 100 else f"{n:,}"
     bycat = defaultdict(list)
     for g in games: bycat[g["cat"]].append(g)
-    for c in bycat: bycat[c].sort(key=lambda g: (g["rank"], g["provider"]))
+    for c in bycat: bycat[c].sort(key=lambda g: (g["provider"] != GM_FIRST, g["rank"], g["provider"]))  # GameMonetize first (earns), GD after
     assert set(bycat) <= set(CAT_ORDER), set(bycat) - set(CAT_ORDER)
 
     # "New" = newest in each provider feed (feeds list newest first), interleaved
@@ -141,12 +146,12 @@ def main():
     # games added by the daily auto-update come first (newest day first)
     auto = sorted([g for g in games if g.get("added_by") == "auto"], key=lambda g: (g.get("date_added", ""), g.get("added_order", 0)), reverse=True)
     aset = {id(g) for g in auto}
-    newest = auto + [g for g in base_new if id(g) not in aset]
+    newest = gm_first(auto + [g for g in base_new if id(g) not in aset])
     assert len(newest) == len(games)
     last_day = max([g.get("date_added", "") for g in auto] or [""])
     if last_day:
         d0 = (datetime.date.fromisoformat(last_day) - datetime.timedelta(days=6)).isoformat()
-        week_new = [g for g in auto if g.get("date_added", "") >= d0][:24]
+        week_new = gm_first([g for g in auto if g.get("date_added", "") >= d0])[:24]
     else:
         week_new = []
     # "Trending" = editor-style picks: no popularity data exists yet, so pick mobile-friendly games
@@ -165,6 +170,7 @@ def main():
         bys = {g["slug"]: g for g in games}
         real = [bys[x] for x in json.load(open(tpath)).get("slugs", []) if x in bys][:24]
         if len(real) >= 8: trending = real
+    trending = gm_first(trending)
     tset = {g["slug"] for g in trending}
 
     if os.path.isdir(OUT): shutil.rmtree(OUT)
@@ -256,7 +262,7 @@ def main():
         same = [x for x in bycat[g["cat"]] if x["slug"] != g["slug"]]
         r = random.Random(g["slug"])
         gt = set(t.lower() for t in g["tags"])
-        same.sort(key=lambda x: (-len(gt & set(t.lower() for t in x["tags"])), r.random()))
+        same.sort(key=lambda x: (x["provider"] != GM_FIRST, -len(gt & set(t.lower() for t in x["tags"])), r.random()))
         related = same[:12]
         ratio = max(0.4, min(2.2, (g["height"] or 600) / (g["width"] or 800)))
         tags = "".join(f'<a href="{rel}search/?q={esc(t.lower())}">{esc(t)}</a>' for t in g["tags"])
