@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /arcade/search/
+
+Sitemap: https://ballsortjoy.github.io/arcade/sitemap.xml
