@@ -12,6 +12,7 @@ No game files are copied: players load the provider's own URL in an iframe.
 import json, os, re, html, shutil, random, argparse, datetime
 from collections import defaultdict, Counter
 import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import blog
 from seo_text import HOME_TITLE, HOME_DESC, HOME_H1, HOME_INTRO, HOME_FAQ, CAT_SEO
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -50,14 +51,14 @@ def cut(s, n):
     return s if len(s) <= n else s[:n - 1].rsplit(" ", 1)[0].rstrip(",.;:-") + "…"
 
 # ---------------------------------------------------------------- page shell
-def shell(*, rel, title, desc, canonical, body, og_image=None, jsonld=None, extra_head="", body_class=""):
+def shell(*, rel, title, desc, canonical, body, og_image=None, jsonld=None, extra_head="", body_class="", og_type="website"):
     """rel = relative prefix from this page to site root ('' or '../' or '../../')."""
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ""
     ogi = f'<meta property="og:image" content="{esc(og_image)}"><meta name="twitter:image" content="{esc(og_image)}">' if og_image else ""
     return f"""<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}"><link rel="canonical" href="{esc(canonical)}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="{BRAND}"><meta property="og:title" content="{esc(title)}">
+<meta property="og:type" content="{og_type}"><meta property="og:site_name" content="{BRAND}"><meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{esc(canonical)}">{ogi}
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14121f">
 <link rel="icon" href="{rel}assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{rel}assets/style.css">
@@ -69,7 +70,7 @@ def shell(*, rel, title, desc, canonical, body, og_image=None, jsonld=None, extr
 <script src="{rel}assets/app.js" defer></script></body></html>"""
 
 def header(rel):
-    chips = "".join(f'<a href="{rel}c/{slugify(c)}/">{esc(c)}</a>' for c in CAT_ORDER)
+    chips = f'<a class="chip-blog" href="{rel}blog/">Blog</a>' + "".join(f'<a href="{rel}c/{slugify(c)}/">{esc(c)}</a>' for c in CAT_ORDER)
     return f"""<header class="top"><div class="bar">
 <a class="logo" href="{rel}" aria-label="{BRAND} home"><span class="mark">J</span><span>Jolt<b>Joy</b></span></a>
 <div class="search" role="search"><input id="q" type="search" placeholder="Search %%N%% games…" autocomplete="off" aria-label="Search games">
@@ -80,7 +81,7 @@ def header(rel):
 
 def footer(rel):
     return f"""<footer class="foot"><div class="ad-slot ad-wide" data-slot="footer-leaderboard">Ad space</div>
-<nav><a href="{rel}about/">About</a><a href="{rel}contact/">Contact</a><a href="{rel}privacy/">Privacy Policy</a><a href="{rel}terms/">Terms</a><a href="{rel}dmca/">DMCA / Content removal</a><a href="{rel}tags/">All tags</a></nav>
+<nav><a href="{rel}blog/">Blog</a><a href="{rel}about/">About</a><a href="{rel}contact/">Contact</a><a href="{rel}privacy/">Privacy Policy</a><a href="{rel}terms/">Terms</a><a href="{rel}dmca/">DMCA / Content removal</a><a href="{rel}tags/">All tags</a></nav>
 <p>© {YEAR} {BRAND}. Games are made by their developers and provided by third-party distributors (GameMonetize, GameDistribution). All game names and artwork belong to their owners.</p></footer>"""
 
 def card(g, rel, lazy=True):
@@ -182,6 +183,11 @@ def main():
     idx = {"c": CAT_ORDER, "g": [[g["title"], g["slug"], CAT_ORDER.index(g["cat"]), g["thumb"], " ".join(g["tags"]).lower()] for g in newest]}
     write("data/search.json", json.dumps(idx, ensure_ascii=False, separators=(",", ":")))
 
+    # ---- blog (scheduled posts: only those whose publish time has passed)
+    blog_live, blog_log = blog.build(root=ROOT, out_write=write, shell=shell, URL=URL, games_list=games,
+                                     cat_order=CAT_ORDER, brand=BRAND, urls=urls)
+    for kind, what in blog_log: print(f"blog warning: {kind} {what}")
+
     # ---- home
     rel = ""
     body = ['<section class="hero"><h1>' + esc(HOME_H1) + '</h1><p>Puzzle, car and racing, shooting, dress up, cooking and 2 player games - about %%N%% to play in your browser on phone or computer. No download, no sign-up.</p></section>',
@@ -195,6 +201,7 @@ def main():
     for i, c in enumerate(CAT_ORDER):
         body.append(row(f"{c} games", bycat[c][:16], rel, more=f"c/{slugify(c)}/"))
         if i == 4: body.append('<div class="ad-slot ad-wide" data-slot="home-mid">Ad space</div>')
+    body.append(blog.home_section(blog_live, CAT_ORDER))
     faq_html = "".join(f"<h3>{esc(q)}</h3><p>{esc(a_)}</p>" for q, a_ in HOME_FAQ)
     body.append(f'<section class="prose seo-text"><h2>Play free games online on JoltJoy</h2><p>{esc(HOME_INTRO)}</p>'
                 f'<h2>Frequently asked questions</h2>{faq_html}</section>')
@@ -295,7 +302,8 @@ def main():
     write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: {BASE}search/\nSitemap: {URL}sitemap.xml\n")
     write(".nojekyll", "")
     stats = {"games": len(games), "per_provider": dict(Counter(g["provider"] for g in games)),
-             "per_category": {c: len(bycat[c]) for c in CAT_ORDER}, "pages_in_sitemap": len(urls), "site_url": URL}
+             "per_category": {c: len(bycat[c]) for c in CAT_ORDER}, "pages_in_sitemap": len(urls), "site_url": URL,
+             "blog_posts_live": len(blog_live)}
     json.dump(stats, open(os.path.join(ROOT, "data", "build-stats.json"), "w"), indent=1)
     print(json.dumps(stats))
 
