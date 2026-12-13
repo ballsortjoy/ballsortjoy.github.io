@@ -3,3 +3,4 @@ Allow: /
 Disallow: /arcade/search/
 
 Sitemap: https://ballsortjoy.github.io/arcade/sitemap.xml
+Sitemap: https://ballsortjoy.github.io/tabkiln/sitemap.xml
