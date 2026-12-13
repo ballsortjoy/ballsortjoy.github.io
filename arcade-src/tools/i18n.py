@@ -29,6 +29,9 @@ T = {
         blog="Blog", ad="Publicidad",
         foot_about="Acerca de", foot_contact="Contacto", foot_privacy="Privacidad", foot_terms="Términos",
         foot_dmca="DMCA / Retirar contenido", foot_tags="Etiquetas",
+        report="Reportar un problema", report_game="¿El juego no funciona? Repórtalo",
+        report_subj="Problema en JoltJoy: {t}",
+        report_body="Hola, equipo de JoltJoy:\n\nQué pasó:\n\n\nAdjunta una captura de pantalla del problema.\nMóvil u ordenador (modelo):\nNavegador (Chrome, Safari...):\n\nPágina: {u}\n",
         foot_note="Los juegos los crean sus desarrolladores y los distribuyen terceros (GameMonetize, GameDistribution). "
                   "Los nombres y las imágenes de los juegos pertenecen a sus dueños. Las páginas de juego, la ayuda y los textos legales están en inglés.",
         continue_playing="Seguir jugando", trending="Populares ahora", new_week="Nuevos esta semana", new_games="Juegos nuevos",
@@ -49,6 +52,9 @@ T = {
         blog="Blog", ad="Publicidade",
         foot_about="Sobre", foot_contact="Contato", foot_privacy="Privacidade", foot_terms="Termos",
         foot_dmca="DMCA / Remoção de conteúdo", foot_tags="Tags",
+        report="Relatar um problema", report_game="O jogo não funciona? Avise a gente",
+        report_subj="Problema no JoltJoy: {t}",
+        report_body="Olá, equipe JoltJoy!\n\nO que aconteceu:\n\n\nAnexe uma captura de tela do problema.\nCelular ou computador (modelo):\nNavegador (Chrome, Safari...):\n\nPágina: {u}\n",
         foot_note="Os jogos são feitos pelos seus desenvolvedores e distribuídos por terceiros (GameMonetize, GameDistribution). "
                   "Os nomes e as imagens dos jogos pertencem aos seus donos. As páginas dos jogos, a ajuda e os textos legais estão em inglês.",
         continue_playing="Continuar jogando", trending="Em alta agora", new_week="Novos nesta semana", new_games="Jogos novos",

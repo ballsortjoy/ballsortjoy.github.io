@@ -9,7 +9,7 @@ Usage: python3 tools/build_site.py [--site-url URL] [--base-path PATH]
 All other links are RELATIVE, so the folder works in a sub-folder or on its own domain.
 No game files are copied: players load the provider's own URL in an iframe.
 """
-import json, os, re, html, shutil, random, argparse, datetime
+import json, os, re, html, shutil, random, argparse, datetime, base64
 from collections import defaultdict, Counter
 import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import blog
@@ -21,6 +21,7 @@ OUT = os.path.join(ROOT, "site")
 BRAND = "JoltJoy"
 TAGLINE = "Free online games, no download"
 EMAIL = "alijan300463@gmail.com"
+SUPPORT_EMAIL = "anaskhan123381@gmail.com"   # "Report a problem" inbox. Set it to the new support Gmail, e.g. "name@gmail.com". Empty = no report links are shown.
 YEAR = datetime.date.today().year
 
 CAT_ORDER = ["Puzzle", "Casual", "Arcade", "Racing", "Adventure", "Shooting", "Action", "Sports",
@@ -78,7 +79,7 @@ def shell(*, rel, title, desc, canonical, body, og_image=None, jsonld=None, extr
 </head><body class="{body_class}" data-root="{rel}">
 {header(rel, lang, alt)}
 <main id="main">{body}</main>
-{footer(rel, lang)}
+{footer(rel, lang, title, canonical)}
 <script src="{rel}assets/app.js" defer></script></body></html>"""
 
 def header(rel, lang="en", alt=None):
@@ -115,16 +116,45 @@ def lang_switch(rel, lang, alt, T):
     return (f'<nav class="langs notranslate" translate="no" aria-label="{esc(T["lang_aria"])}">{"".join(links)}</nav>'
             f'<button id="tr" class="icon-btn" type="button" aria-label="{esc(T["tr_aria"])}" title="{esc(T["tr_title"])}" aria-haspopup="true" aria-expanded="false" {data}>{GLOBE}</button>')
 
-def footer(rel, lang="en"):
-    if lang != "en": return footer_l(rel, lang)
+REPORT_EN = dict(report="Report a problem", report_game="Game not working? Report it",
+                 report_subj="JoltJoy problem: {t}",
+                 report_body="Hi JoltJoy team,\n\nWhat went wrong:\n\n\nPlease attach a screenshot of the problem.\nPhone or computer (model):\nBrowser (Chrome, Safari...):\n\nPage: {u}\n")
+
+def page_name(title):
+    t = re.sub(r"\s*[|\-]\s*JoltJoy\s*$", "", title or "").strip()
+    t = re.sub(r"\s*%%N%%\s*", " ", t).strip()   # the game-count placeholder can't be filled inside a URL-encoded link
+    return t or BRAND
+
+def email_code(addr):
+    """The address is never written in plain text in the HTML: it is reversed and base64-encoded,
+    and app.js rebuilds the mailto: link only when the visitor taps the link (keeps simple spam bots away)."""
+    return base64.b64encode(addr[::-1].encode()).decode()
+
+def report_attrs(title, url, lang="en"):
+    T = REPORT_EN if lang == "en" else i18n.T[lang]
+    return (f'href="#report" rel="nofollow" data-rm="{email_code(SUPPORT_EMAIL)}" '
+            f'data-rs="{esc(T["report_subj"].format(t=page_name(title)))}" '
+            f'data-rb="{esc(T["report_body"].format(u=url or SITE_URL))}"')
+
+def report_link(title, lang="en", url=None):
+    if not SUPPORT_EMAIL: return ""
+    T = REPORT_EN if lang == "en" else i18n.T[lang]
+    return f'<a class="report" {report_attrs(title, url, lang)}>{esc(T["report"])}</a>'
+
+def report_game_link(title, url):
+    if not SUPPORT_EMAIL: return ""
+    return f'<p class="report-game"><a {report_attrs(title, url)}>{esc(REPORT_EN["report_game"])}</a></p>\n'
+
+def footer(rel, lang="en", title="", url=None):
+    if lang != "en": return footer_l(rel, lang, title, url)
     return f"""<footer class="foot"><div class="ad-slot ad-wide" data-slot="footer-leaderboard">Ad space</div>
-<nav><a href="{rel}blog/">Blog</a><a href="{rel}about/">About</a><a href="{rel}contact/">Contact</a><a href="{rel}privacy/">Privacy Policy</a><a href="{rel}terms/">Terms</a><a href="{rel}dmca/">DMCA / Content removal</a><a href="{rel}tags/">All tags</a></nav>
+<nav>{report_link(title, "en", url)}<a href="{rel}blog/">Blog</a><a href="{rel}about/">About</a><a href="{rel}contact/">Contact</a><a href="{rel}privacy/">Privacy Policy</a><a href="{rel}terms/">Terms</a><a href="{rel}dmca/">DMCA / Content removal</a><a href="{rel}tags/">All tags</a></nav>
 <p>© {YEAR} {BRAND}. Games are made by their developers and provided by third-party distributors (GameMonetize, GameDistribution). All game names and artwork belong to their owners.</p></footer>"""
 
-def footer_l(rel, lang):
+def footer_l(rel, lang, title="", url=None):
     T = i18n.T[lang]; lr = rel + lang + "/"
     return (f'<footer class="foot"><div class="ad-slot ad-wide" data-slot="footer-leaderboard">{esc(T["ad"])}</div>'
-            f'<nav><a href="{lr}blog/">{esc(T["blog"])}</a><a href="{rel}about/">{esc(T["foot_about"])}</a><a href="{rel}contact/">{esc(T["foot_contact"])}</a>'
+            f'<nav>{report_link(title, lang, url)}<a href="{lr}blog/">{esc(T["blog"])}</a><a href="{rel}about/">{esc(T["foot_about"])}</a><a href="{rel}contact/">{esc(T["foot_contact"])}</a>'
             f'<a href="{rel}privacy/">{esc(T["foot_privacy"])}</a><a href="{rel}terms/">{esc(T["foot_terms"])}</a><a href="{rel}dmca/">{esc(T["foot_dmca"])}</a><a href="{rel}tags/">{esc(T["foot_tags"])}</a></nav>'
             f'<p>© {YEAR} {BRAND}. {esc(T["foot_note"])}</p></footer>')
 
@@ -394,7 +424,7 @@ def main():
 <div class="player" id="player" style="--r:{ratio*100:.2f}%" data-src="{esc(g['url'])}">
 <div class="cover" id="cover"><img src="{esc(g['thumb'])}" alt="{esc(g['title'])}" width="512" height="384"><button class="play" id="playbtn">▶ Play {esc(g['title'])}</button></div></div>
 <div class="pbar"><h1>{esc(g['title'])}</h1><button class="btn" id="fs" title="Fullscreen">⛶ Fullscreen</button></div>
-<div class="ad-slot ad-wide" data-slot="game-below-player">Ad space</div>
+{report_game_link(g['title'], canon)}<div class="ad-slot ad-wide" data-slot="game-below-player">Ad space</div>
 <section class="info"><p class="meta"><a href="{rel}c/{g['cslug']}/">{esc(g['cat'])}</a> · {dev} · Provided by {PROVIDER_NAME[g['provider']]}</p>
 <h2>About {esc(g['title'])}</h2><p>{esc(g['description'])}</p>{instr}<div class="tags">{tags}</div></section>
 </div><aside class="gside"><div class="ad-slot ad-box" data-slot="game-sidebar">Ad space</div><h2>More {esc(g['cat'])} games</h2><div class="minigrid">{''.join(card(x, rel) for x in related)}</div></aside></div>"""
@@ -582,7 +612,8 @@ def info_pages():
             f'Something wrong with a game, or a suggestion? Write to us on the <a href="../contact/">contact page</a>.')),
         "contact": ("Contact", "Contact the JoltJoy team.", p(
             f'Email: <a href="mailto:{EMAIL}">{EMAIL}</a>',
-            "Please tell us the game name or page link if you are reporting a problem. We usually reply within a few days.",
+            *([f'<b>Report a problem</b> (a game not loading, a broken page, anything wrong): <a {report_attrs("Contact", SITE_URL + "contact/")}>email our support team</a>. Please attach a screenshot and tell us your phone or computer and browser, plus the game name or page link. We will fix it as soon as we can.'] if SUPPORT_EMAIL else []),
+            "We usually reply within a few days." if SUPPORT_EMAIL else "Please tell us the game name or page link if you are reporting a problem. We usually reply within a few days.",
             'Copyright owners: please see our <a href="../dmca/">DMCA / content removal</a> page for the fastest way to have a game removed.')),
         "privacy": ("Privacy Policy", "How JoltJoy uses cookies and data, including third-party game providers and ad networks.", privacy_html()),
         "terms": ("Terms of Use", "Terms for using the JoltJoy games website.", p(
