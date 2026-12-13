@@ -21,7 +21,7 @@
   "Strategy": 16,
   "Cooking": 16
  },
- "pages_in_sitemap": 2170,
+ "pages_in_sitemap": 2234,
  "site_url": "https://ballsortjoy.github.io/arcade/",
  "blog_posts_live": 3,
  "landing_pages": {
@@ -37,5 +37,17 @@
   "io-games-online-free": 17,
   "drift-games-online": 30,
   "snake-games-online": 21
+ },
+ "languages": {
+  "es": {
+   "pages": 32,
+   "landing": 12,
+   "blog_posts": 3
+  },
+  "pt": {
+   "pages": 32,
+   "landing": 12,
+   "blog_posts": 3
+  }
  }
 }
