@@ -21,7 +21,21 @@
   "Strategy": 16,
   "Cooking": 16
  },
- "pages_in_sitemap": 2158,
+ "pages_in_sitemap": 2170,
  "site_url": "https://ballsortjoy.github.io/arcade/",
- "blog_posts_live": 3
+ "blog_posts_live": 3,
+ "landing_pages": {
+  "solitaire-online-free": 16,
+  "mahjong-online-free": 17,
+  "2048-game-online": 17,
+  "bubble-shooter-free-online": 19,
+  "bike-games-online": 37,
+  "truck-games-online": 34,
+  "parking-games-online-free": 29,
+  "merge-games-online-free": 31,
+  "stickman-games-online": 27,
+  "io-games-online-free": 17,
+  "drift-games-online": 30,
+  "snake-games-online": 21
+ }
 }
