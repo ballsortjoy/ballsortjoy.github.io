@@ -58,7 +58,7 @@ export async function init() {
     if (model) return model;
     const pp = progressPanel($("#status"), "Loading the AI model…");
     try {
-      model = await loadModel("models/realesr-general-x4v3.onnx", { onProgress: (m) => (m.phase === "compile" ? pp.set(null, "Preparing the AI engine…") : pp.set(m.loaded / m.total, `${fmtBytes(m.loaded)} of ${fmtBytes(m.total)} · downloaded once`)) });
+      model = await loadModel("models/realesr-general-x4v3.onnx", { onProgress: (m) => (m.phase === "compile" ? pp.set(null, "Preparing the AI engine…") : pp.set(m.loaded / m.total, `${fmtBytes(m.loaded)} of ${fmtBytes(m.total)} · downloaded once`)), onFallback: () => { $("#engine").textContent = "Using your processor (WebAssembly)."; } });
       $("#engine").textContent = model.ep === "webgpu" ? "Using your graphics chip (WebGPU)." : "Using your processor (WebAssembly). A computer with WebGPU is faster.";
       return model;
     } finally { pp.remove(); }

@@ -1,5 +1,5 @@
 // Video to MP3 / Video to GIF with a shared trim timeline. mode = "mp3" | "gif"
-import { warm, $, BASE, ICON, dropzone, button, fmtBytes, fmtTime, baseName, toast, downloadBlob, canvasOf, seg, bindRange, notice, errMsg, setDirty, progressPanel, esc } from "../core.js";
+import { warm, $, BASE, ICON, dropzone, button, fmtBytes, fmtTime, baseName, toast, downloadBlob, canvasOf, seg, bindRange, notice, errMsg, setDirty, progressPanel, esc, asset, MOBILE, friendly } from "../core.js";
 
 const ACCEPT = ["video/*", ".mp4", ".m4v", ".mov", ".webm", ".mkv", ".ogv", ".avi", ".3gp"];
 const MAX_GIF_S = 30;
@@ -85,10 +85,13 @@ export async function init(mode) {
       else {
         pp.title("Reading the audio track…");
         if (f.size > 1.5e9) throw new Error("This file is too big to process in the browser (over 1.5 GB). Trim it on your device first.");
+        // Decoded audio needs ~350 KB per second (stereo float); phones run out of memory on long files.
+        if (MOBILE && (dur > 40 * 60 || f.size > 400e6)) throw friendly("This video is too long for this phone's memory (over 40 minutes or 400 MB). Trim it first, or use a computer.");
+        if (typeof OfflineAudioContext === "undefined" && typeof webkitOfflineAudioContext === "undefined") throw friendly("This browser can't read audio. Please update Chrome and try again.");
         const buf = await f.arrayBuffer();
-        const ctx = new OfflineAudioContext(2, 1, 44100);
+        const OAC = self.OfflineAudioContext || self.webkitOfflineAudioContext; const ctx = new OAC(2, 1, 44100);
         try { audio = await ctx.decodeAudioData(buf); }
-        catch (e) { throw new Error("No audio could be read from this video. It may have no sound track, or use an audio format your browser can't decode."); }
+        catch (e) { console.warn("[tabkiln] decodeAudioData", String(e && e.message).slice(0, 200)); throw new Error("No audio could be read from this video. It may have no sound track, or use an audio format your browser can't decode."); }
         pp.remove(); $("#go").disabled = false;
         drawWave();
       }
@@ -195,7 +198,7 @@ export async function init(mode) {
       const f = fmt.get();
       const t = performance.now();
       const blob = await new Promise((res, rej) => {
-        const w = new Worker(BASE + "assets/js/mp3-worker.js");
+        const w = new Worker(asset("assets/js/mp3-worker.js"));
         w.onmessage = (e) => { if (e.data.progress != null) pp.set(e.data.progress, `${Math.round(e.data.progress * 100)}% encoded`); else { w.terminate(); e.data.error ? rej(new Error(e.data.error)) : res(e.data.blob); } };
         w.onerror = (e) => { e.preventDefault(); w.terminate(); rej(new Error("The audio encoder stopped. Your device may be out of memory.")); };
         w.postMessage({ chans, rate, kbps: f === "wav" ? 0 : +f, fmt: f === "wav" ? "wav" : "mp3" }, chans.map((c) => c.buffer));
@@ -209,7 +212,7 @@ export async function init(mode) {
   async function makeGif() {
     $("#go").disabled = true; $("#result").innerHTML = ""; stopPreview();
     const pp = progressPanel($("#status"), "Capturing frames…");
-    const gw = new Worker(BASE + "assets/js/gif-worker.js", { type: "module" });
+    const gw = new Worker(asset("assets/js/gif-worker.js"), { type: "module" });
     try {
       const fps = +$("#fps").value, sp = +spd.get(), w = +$("#gw").value, h = Math.round((w * vid.videoHeight) / vid.videoWidth / 2) * 2;
       const step = sp / fps, delay = 1000 / fps, frames = Math.max(1, Math.round((t1 - t0) / step));

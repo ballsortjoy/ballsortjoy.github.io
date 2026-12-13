@@ -1,5 +1,5 @@
 // Image to Text (OCR) with Tesseract.js, all files served locally.
-import { warm, $, BASE, ICON, dropzone, fileRow, button, fmtBytes, baseName, toast, downloadBlob, decodeImage, canvasOf, thumbFromBitmap, notice, errMsg, setDirty, progressPanel, esc, loadScript } from "../core.js";
+import { warm, $, BASE, ICON, dropzone, fileRow, button, fmtBytes, baseName, toast, downloadBlob, decodeImage, canvasOf, thumbFromBitmap, notice, errMsg, setDirty, progressPanel, esc, loadScript, MOBILE, friendly } from "../core.js";
 
 const LANGS = [["eng", "English", 10.4], ["spa", "Spanish", 8.0], ["fra", "French", 6.0], ["deu", "German", 6.8], ["por", "Portuguese", 6.4], ["ara", "Arabic", 1.6], ["hin", "Hindi", 1.3], ["urd", "Urdu", 1.0]];
 const RTL = new Set(["ara", "urd"]);
@@ -58,7 +58,7 @@ export async function init() {
         errorHandler: (e) => console.warn("ocr", e),
       });
       worker = w; return w;
-    })().catch((e) => { workerP = null; workerLangs = ""; throw new Error("The text engine could not start: " + errMsg(e)); });
+    })().catch((e) => { workerP = null; workerLangs = ""; throw friendly("The text engine couldn't start in this browser. Check your internet connection and try again.", e && (e.message || e)); });
     return workerP;
   }
   function onLog(m) {
@@ -83,7 +83,9 @@ export async function init() {
   function prep(bmp) {
     // Upscale small images (Tesseract likes ~30px tall text) and optionally enhance.
     let s = 1; const mx = Math.max(bmp.width, bmp.height);
-    if (mx < 1200) s = Math.min(3, 1600 / mx); else if (mx > 5000) s = 5000 / mx;
+    const MAXSIDE = MOBILE ? 3200 : 5000, MAXPX = MOBILE ? 8e6 : 25e6; // phones: smaller working image (memory)
+    if (mx < 1200) s = Math.min(3, 1600 / mx); else if (mx > MAXSIDE) s = MAXSIDE / mx;
+    s = Math.min(s, Math.sqrt(MAXPX / (bmp.width * bmp.height)));
     const c = canvasOf(Math.round(bmp.width * s), Math.round(bmp.height * s)); const x = c.getContext("2d", { willReadFrequently: true });
     x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = "high"; x.drawImage(bmp, 0, 0, c.width, c.height);
     if ($("#enh").checked) {
@@ -108,7 +110,8 @@ export async function init() {
       it.row.status(`<span class="spin" style="width:12px;height:12px;border-width:2px"></span> Reading text…`); it.row.progress(0);
       const { c, s } = prep(it.bmp);
       curJob = it; const t0 = performance.now();
-      const r = await w.recognize(c, {}, { text: true, blocks: true });
+      let r;
+      try { r = await w.recognize(c, {}, { text: true, blocks: true }); } finally { c.width = c.height = 0; }
       curJob = null; it.row.progress(null);
       const d = r.data;
       it.words = [];
@@ -133,7 +136,8 @@ export async function init() {
       setDirty(true);
       if (!current || current === it || items.indexOf(current) < 0) show(it); else allText();
     } catch (e) {
-      curJob = null; it.row.progress(null); console.warn(e);
+      curJob = null; it.row.progress(null); console.warn("[tabkiln] OCR failed", String(e && e.message).slice(0, 300));
+      if (worker && !(e && e.friendly)) { const w0 = worker; worker = null; workerP = null; workerLangs = ""; try { w0.terminate(); } catch (x) {} } // start a fresh engine for the next image
       it.row.status(`<span class="pill err">Failed</span> ${esc(errMsg(e))}`);
     }
   }

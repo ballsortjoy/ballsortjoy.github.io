@@ -1,10 +1,10 @@
 // Compress PDF, PDF to JPG/PNG, JPG to PDF. mode = "compress" | "toimg" | "topdf"
-import { warm, $, $$, ICON, dropzone, fileRow, button, fmtBytes, baseName, toast, zipFiles, downloadBlob, decodeImage, canvasOf, canvasToBlob, seg, bindRange, notice, errMsg, setDirty, progressPanel, esc, thumbFromBitmap } from "../core.js";
+import { warm, $, $$, ICON, dropzone, fileRow, button, fmtBytes, baseName, toast, zipFiles, downloadBlob, decodeImage, canvasOf, canvasToBlob, seg, bindRange, notice, errMsg, setDirty, progressPanel, esc, thumbFromBitmap, MOBILE, MAX_CANVAS_PX, fitScale } from "../core.js";
 import { openPdfjs, getPdfLib, renderPage, pdfIcon } from "../pdfcommon.js";
 import { hasExifRotation } from "./pdforg.js";
 
 export async function init(mode) {
-  warm(["vendor/pdfjs/pdf.min.mjs", "vendor/pdfjs/pdf.worker.min.mjs", "vendor/misc/pdf-lib.min.js", "vendor/misc/jszip.min.js", "assets/js/pdfcommon.js", "vendor/pdfjs/standard_fonts/LiberationSans-Regular.ttf", "vendor/pdfjs/standard_fonts/LiberationSans-Bold.ttf", "vendor/pdfjs/standard_fonts/FoxitSerif.pfb", "assets/js/tools/pdforg.js"]);
+  warm(["vendor/pdfjs-legacy/pdf.min.mjs", "vendor/pdfjs-legacy/pdf.worker.min.mjs", "vendor/misc/pdf-lib.min.js", "vendor/misc/jszip.min.js", "assets/js/pdfcommon.js", "vendor/pdfjs/standard_fonts/LiberationSans-Regular.ttf", "vendor/pdfjs/standard_fonts/LiberationSans-Bold.ttf", "vendor/pdfjs/standard_fonts/FoxitSerif.pfb", "assets/js/tools/pdforg.js"]);
   if (mode === "compress") return compressUI();
   if (mode === "toimg") return toImgUI();
   return toPdfUI();
@@ -70,8 +70,16 @@ function compressUI() {
       it.row.status(`<span class="spin" style="width:12px;height:12px;border-width:2px"></span> working`);
       it.row.progress(0);
       try {
-        const r = o.mode === "keep" ? await compressKeep(it.file, o, (f, t) => { it.row.progress(f); t && it.row.status(`<span class="spin" style="width:12px;height:12px;border-width:2px"></span> ${t}`); })
-          : await compressMax(it.file, o, (f, t) => { it.row.progress(f); t && it.row.status(`<span class="spin" style="width:12px;height:12px;border-width:2px"></span> ${t}`); });
+        const pr = (f, t) => { it.row.progress(f); t && it.row.status(`<span class="spin" style="width:12px;height:12px;border-width:2px"></span> ${t}`); };
+        let r;
+        if (o.mode === "keep") {
+          try { r = await compressKeep(it.file, o, pr); }
+          catch (e) {
+            if (!e.locked) throw e;
+            // Encrypted: a password PDF fails in pdf.js with a clear message; an edit-locked one can still be redrawn (Maximum mode).
+            r = await compressMax(it.file, { ...o, res: ({ 1200: 110, 1800: 150, 2600: 200 })[o.res] || 200 }, pr); r.note = "locked PDF, so Maximum mode was used (text no longer selectable)";
+          }
+        } else r = await compressMax(it.file, o, pr);
         it.out = r.blob; it.outName = baseName(it.file.name) + "-compressed.pdf";
         const d = 1 - r.blob.size / it.file.size;
         it.row.status(r.kept ? `<span class="pill warn">Already optimised</span> ${r.note || "No smaller version possible in this mode."}` : `→ <b>${fmtBytes(r.blob.size)}</b> <span class="pill ok">−${Math.round(d * 100)}%</span>${r.note ? " · " + esc(r.note) : ""}`);
@@ -120,7 +128,7 @@ async function compressKeep(file, o, prog) {
   const bytes = new Uint8Array(await file.arrayBuffer());
   let doc;
   try { doc = await PDFDocument.load(bytes, { updateMetadata: false }); if (!doc.getPageCount()) throw new Error("no pages"); }
-  catch (e) { if (/encrypt/i.test(e.message)) throw new Error("This PDF is protected. Remove the protection in your PDF reader first."); throw new Error("This file is not a valid PDF or it is damaged."); }
+  catch (e) { if (/encrypt/i.test(e.message)) { const x = new Error("locked"); x.locked = true; throw x; } throw new Error("This file is not a valid PDF or it is damaged."); }
   const ctx = doc.context;
   const N = (s) => PDFName.of(s);
   const imgs = [];
@@ -148,21 +156,29 @@ async function compressKeep(file, o, prog) {
     prog(k / Math.max(1, imgs.length) * 0.9, `image ${k + 1} of ${imgs.length}`);
     try {
       let src;
-      if (im.filter === "dct") src = await createImageBitmap(new Blob([im.obj.contents], { type: "image/jpeg" }));
+      // Target size first (from the PDF's own Width/Height), so phones never decode a huge scan at full size.
+      let W = im.w, H = im.h;
+      if (o.res && Math.max(W, H) > o.res) { const s = o.res / Math.max(W, H); W = Math.round(W * s); H = Math.round(H * s); }
+      { const k = fitScale(W, H); W = Math.max(1, Math.round(W * k)); H = Math.max(1, Math.round(H * k)); }
+      if (im.filter === "dct") {
+        const blob = new Blob([im.obj.contents], { type: "image/jpeg" });
+        try { src = await createImageBitmap(blob, { resizeWidth: W, resizeHeight: H, resizeQuality: "high" }); }
+        catch (e) { src = await createImageBitmap(blob); }
+      }
       else {
         const dp = im.obj.dict.get(N("DecodeParms"));
         const pred = dp instanceof PDFDict && dp.get(N("Predictor")) ? dp.get(N("Predictor")).asNumber() : 1;
         if (pred > 1 && pred < 10) continue;
+        if (im.w * im.h > (MOBILE ? 12e6 : 60e6)) continue; // raw pixels would need too much memory on this device
         const raw = unpredict(await inflate(im.obj.contents), im.w, im.comps, pred);
         if (raw.length < im.w * im.h * im.comps) continue;
         const idata = new ImageData(im.w, im.h); const D = idata.data;
         for (let i = 0, j = 0, n = im.w * im.h; i < n; i++, j += im.comps) { const r = raw[j]; D[i * 4] = r; D[i * 4 + 1] = im.comps === 3 ? raw[j + 1] : r; D[i * 4 + 2] = im.comps === 3 ? raw[j + 2] : r; D[i * 4 + 3] = 255; }
         src = await createImageBitmap(idata);
       }
-      let W = src.width, H = src.height;
-      if (o.res && Math.max(W, H) > o.res) { const s = o.res / Math.max(W, H); W = Math.round(W * s); H = Math.round(H * s); }
       const c = canvasOf(W, H), x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, W, H); src.close && src.close();
-      const jb = new Uint8Array(await (await canvasToBlob(c, "image/jpeg", o.q)).arrayBuffer());
+      let jb;
+      try { jb = new Uint8Array(await (await canvasToBlob(c, "image/jpeg", o.q)).arrayBuffer()); } finally { c.width = c.height = 0; }
       if (jb.length >= im.obj.contents.length * 0.92) continue;
       const nd = im.obj.dict.clone(ctx);
       nd.set(N("Filter"), N("DCTDecode")); nd.delete(N("DecodeParms")); nd.set(N("Width"), PDFNumber.of(W)); nd.set(N("Height"), PDFNumber.of(H));
@@ -170,7 +186,7 @@ async function compressKeep(file, o, prog) {
       if (im.comps === 1 || im.cs instanceof PDFArray) nd.set(N("ColorSpace"), N("DeviceRGB")); // canvas JPEGs are always RGB
       ctx.assign(im.ref, PDFRawStream.of(nd, jb));
       saved += im.obj.contents.length - jb.length; changed++;
-    } catch (e) { console.warn("skip image", e); }
+    } catch (e) { console.warn("[tabkiln] skip image", String(e && e.message).slice(0, 200)); }
   }
   prog(0.95, "saving");
   const out = await doc.save({ useObjectStreams: true });
@@ -189,9 +205,10 @@ async function compressMax(file, o, prog) {
       const page = await src.getPage(n);
       const vp1 = page.getViewport({ scale: 1 });
       let s = o.res / 72; const maxSide = 5000; if (Math.max(vp1.width, vp1.height) * s > maxSide) s = maxSide / Math.max(vp1.width, vp1.height);
-      const c = await renderPage(src, n, { scale: s });
-      const jb = new Uint8Array(await (await canvasToBlob(c, "image/jpeg", o.q)).arrayBuffer());
-      c.width = c.height = 0;
+      const c = await renderPage(src, n, { scale: s }); // capped to ~4 MP per page on phones, one page at a time
+      let jb;
+      try { jb = new Uint8Array(await (await canvasToBlob(c, "image/jpeg", o.q)).arrayBuffer()); } finally { c.width = c.height = 0; }
+      page.cleanup();
       const img = await out.embedJpg(jb);
       const pg = out.addPage([vp1.width, vp1.height]);
       pg.drawImage(img, { x: 0, y: 0, width: vp1.width, height: vp1.height });
@@ -254,7 +271,7 @@ function toImgUI() {
     const k = tiles.filter((t) => t.sel).length;
     $("#sum").textContent = `${k} of ${tiles.length} pages selected`;
     $("#run").disabled = !k;
-    if (firstVp) { const s = +$("#dpi").value / 72; $("#pxHelp").textContent = `Page 1 → ${Math.round(firstVp.width * s)} × ${Math.round(firstVp.height * s)} px`; }
+    if (firstVp) { let s = +$("#dpi").value / 72; const k = fitScale(firstVp.width * s, firstVp.height * s, MAX_CANVAS_PX, MOBILE ? 4096 : 12000); s *= k; $("#pxHelp").textContent = `Page 1 → ${Math.round(firstVp.width * s)} × ${Math.round(firstVp.height * s)} px${k < 1 ? " (limited for this device's memory)" : ""}`; }
   }
   $("#dpi").addEventListener("change", () => { sum(); invalidate(); }); $("#q").addEventListener("change", invalidate);
   function invalidate() { tiles.forEach((t) => (t.out = null)); $("#zip").disabled = true; tiles.forEach((t) => t.el.querySelector(".mini").innerHTML = ""); }
@@ -272,7 +289,7 @@ function toImgUI() {
       for (const [k, t] of sel.entries()) {
         pp.set(k / sel.length, `Page ${t.n} (${k + 1} of ${sel.length})`);
         const page = await doc.getPage(t.n); const vp = page.getViewport({ scale: 1 });
-        let s = dpi / 72; const lim = Math.min(1, 12000 / Math.max(vp.width * s, vp.height * s), Math.sqrt(80e6 / (vp.width * s * vp.height * s))); s *= lim;
+        let s = dpi / 72; s *= fitScale(vp.width * s, vp.height * s, MAX_CANVAS_PX, MOBILE ? 4096 : 12000); // phones: about 4 MP per page
         const c = await renderPage(doc, t.n, { scale: s });
         t.out = await canvasToBlob(c, type, type === "image/jpeg" ? q : undefined);
         t.name = `${name}-page-${String(t.n).padStart(Math.max(2, pad), "0")}.${ext()}`;
@@ -331,10 +348,11 @@ function toPdfUI() {
     for (const f of files) {
       try {
         const bmp = await decodeImage(f);
-        const it = { file: f, bmp, rot: 0 };
+        const it = { file: f, bmp, rot: 0, bw: bmp.width, bh: bmp.height };
         const el = document.createElement("div"); el.className = "ptile"; el.draggable = true; it.el = el;
         el.innerHTML = `<span class="num"></span><div class="pi"></div><div class="pc"><span class="pn" title="${esc(f.name)}">${esc(f.name.length > 14 ? f.name.slice(0, 12) + "…" : f.name)}</span><span class="mini"></span></div>`;
         el.querySelector(".pi").appendChild(thumbFromBitmap(bmp, 300));
+        if (MOBILE) { bmp.close && bmp.close(); it.bmp = null; } // phones: keep only the thumbnail in memory; decode again when building the PDF
         const mini = el.querySelector(".mini");
         const mk = (ic, t, fn) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = ic; b.title = t; b.setAttribute("aria-label", t); b.addEventListener("click", fn); mini.appendChild(b); };
         mk(ICON.left, "Move left", () => mv(it, -1)); mk(ICON.rotate, "Rotate 90°", () => { it.rot = (it.rot + 90) % 360; const c = el.querySelector(".pi canvas"); c.style.transform = `rotate(${it.rot}deg)`; c.style.transition = "transform .2s"; });
@@ -367,7 +385,7 @@ function toPdfUI() {
       for (const [k, it] of items.entries()) {
         pp.set(k / items.length, `Page ${k + 1} of ${items.length}`);
         // Upright pixel source (rotation baked in for exactness)
-        const rot = it.rot; const bw = it.bmp.width, bh = it.bmp.height;
+        const rot = it.rot; const bw = it.bw, bh = it.bh;
         const iw = rot % 180 ? bh : bw, ih = rot % 180 ? bw : bh;
         let img;
         const u8 = new Uint8Array(await it.file.arrayBuffer());
@@ -375,10 +393,12 @@ function toPdfUI() {
         if (q >= 1 && !rot && isJpg && !hasExifRotation(u8)) img = await out.embedJpg(u8);
         else if (q >= 1 && !rot && isPng) img = await out.embedPng(u8);
         else {
-          const c = canvasOf(iw, ih), x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, iw, ih);
-          x.translate(iw / 2, ih / 2); x.rotate(rot * Math.PI / 180); x.drawImage(it.bmp, -bw / 2, -bh / 2);
-          img = await out.embedJpg(new Uint8Array(await (await canvasToBlob(c, "image/jpeg", Math.min(0.95, q))).arrayBuffer()));
-          c.width = c.height = 0;
+          const bmp = it.bmp || await decodeImage(it.file);
+          const k = fitScale(iw, ih), cw = Math.max(1, Math.round(iw * k)), ch = Math.max(1, Math.round(ih * k)); // phones: about 4 MP
+          const c = canvasOf(cw, ch), x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, cw, ch);
+          x.imageSmoothingQuality = "high"; x.translate(cw / 2, ch / 2); x.rotate(rot * Math.PI / 180); x.drawImage(bmp, -bw * k / 2, -bh * k / 2, bw * k, bh * k);
+          if (!it.bmp) bmp.close && bmp.close();
+          try { img = await out.embedJpg(new Uint8Array(await (await canvasToBlob(c, "image/jpeg", Math.min(0.95, q))).arrayBuffer())); } finally { c.width = c.height = 0; }
         }
         let pw, ph;
         if (ps === "fit") { pw = iw * 0.75 + mg * 2; ph = ih * 0.75 + mg * 2; }

@@ -1,9 +1,9 @@
 // Background Remover: IS-Net (DIS) general-use model, run locally with ONNX Runtime Web in a worker.
 import { warm, $, ICON, dropzone, fileRow, button, fmtBytes, fmtTime, baseName, toast, zipFiles, downloadBlob, thumbFromBitmap, decodeImage, canvasOf, canvasToBlob, compareView, seg, notice, errMsg, setDirty, progressPanel, canEncode } from "../core.js";
-import { loadModel } from "../ml.js";
+import { loadModel, isMobile } from "../ml.js";
 
 const S = 1024; // model input size
-const MAX_PX = 40e6; // cap output at 40 megapixels
+const MAX_PX = isMobile ? 16e6 : 40e6; // cap output (phones have less memory); the model itself always sees 1024×1024 and the mask is scaled up
 const ACCEPT = ["image/*", ".jpg", ".jpeg", ".png", ".webp", ".avif", ".bmp", ".heic"];
 const FILTER_OK = (() => { try { const c = canvasOf(4, 1), x = c.getContext("2d"); x.fillStyle = "#000"; x.fillRect(0, 0, 4, 1); x.fillStyle = "#fff"; x.fillRect(2, 0, 2, 1); x.filter = "blur(1px)"; x.drawImage(c, 0, 0); return x.filter === "blur(1px)" && x.getImageData(1, 0, 1, 1).data[0] > 10; } catch (e) { return false; } })();
 
@@ -64,6 +64,7 @@ export async function init() {
       const t0 = performance.now();
       modelP = loadModel("models/isnet-general-w8.onnx", {
         onProgress: (m) => m.phase === "compile" ? pp.set(null, "Preparing the AI engine…") : pp.set(m.loaded / m.total, `${fmtBytes(m.loaded)} of ${fmtBytes(m.total)} · downloaded once, then cached`),
+        onFallback: () => console.info("[tabkiln] background remover switched to WebAssembly"),
       }).then((m) => { pp.remove(); model = m; console.info("bg model ready", m.ep, Math.round(performance.now() - t0) + "ms"); return m; })
         .catch((e) => { pp.remove(); modelP = null; throw e; });
     }

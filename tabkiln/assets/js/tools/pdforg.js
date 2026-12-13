@@ -1,9 +1,9 @@
 // Merge PDF (page organiser) and Split PDF. mode = "merge" | "split"
-import { warm, $, $$, BASE, ICON, dropzone, button, fmtBytes, baseName, toast, zipFiles, downloadBlob, decodeImage, canvasOf, canvasToBlob, notice, errMsg, setDirty, progressPanel, esc } from "../core.js";
-import { openPdfjs, openPdfLib, getPdfLib, renderPage, parseRanges, pdfIcon } from "../pdfcommon.js";
+import { warm, $, $$, BASE, ICON, dropzone, button, fmtBytes, baseName, toast, zipFiles, downloadBlob, decodeImage, canvasOf, canvasToBlob, notice, errMsg, setDirty, progressPanel, esc, fitScale, friendly } from "../core.js";
+import { openPdfjs, openPdfLib, getPdfLib, renderPage, parseRanges, pdfIcon, isEncrypted, LOCKED_MSG } from "../pdfcommon.js";
 
 export async function init(mode) {
-  warm(["vendor/pdfjs/pdf.min.mjs", "vendor/pdfjs/pdf.worker.min.mjs", "vendor/misc/pdf-lib.min.js", "vendor/misc/jszip.min.js", "assets/js/pdfcommon.js", "vendor/pdfjs/standard_fonts/LiberationSans-Regular.ttf", "vendor/pdfjs/standard_fonts/LiberationSans-Bold.ttf", "vendor/pdfjs/standard_fonts/FoxitSerif.pfb"]);
+  warm(["vendor/pdfjs-legacy/pdf.min.mjs", "vendor/pdfjs-legacy/pdf.worker.min.mjs", "vendor/misc/pdf-lib.min.js", "vendor/misc/jszip.min.js", "assets/js/pdfcommon.js", "vendor/pdfjs/standard_fonts/LiberationSans-Regular.ttf", "vendor/pdfjs/standard_fonts/LiberationSans-Bold.ttf", "vendor/pdfjs/standard_fonts/FoxitSerif.pfb"]);
   const app = $("#app");
   const isM = mode === "merge";
   app.innerHTML = `
@@ -75,7 +75,7 @@ export async function init(mode) {
         const bytes = await f.arrayBuffer();
         const isPdf = /\.pdf$/i.test(f.name) || f.type === "application/pdf";
         const s = { name: f.name, bytes, kind: isPdf ? "pdf" : "img", size: f.size };
-        if (isPdf) { s.doc = await openPdfjs(bytes); s.n = s.doc.numPages; }
+        if (isPdf) { s.doc = await openPdfjs(bytes); s.n = s.doc.numPages; if (isEncrypted(bytes)) { s.doc.destroy(); throw friendly(LOCKED_MSG); } } // opens without a password but is edit-locked
         else { s.bmp = await decodeImage(f); s.n = 1; }
         const si = srcs.push(s) - 1;
         for (let i = 0; i < s.n; i++) pages.push(makeTile({ src: si, i, rot: 0, sel: !isM }));
@@ -214,8 +214,9 @@ export async function init(mode) {
       if (u8[0] === 0xff && u8[1] === 0xd8 && !hasExifRotation(u8)) return await out.embedJpg(u8);
       if (u8[0] === 0x89 && u8[1] === 0x50) return await out.embedPng(u8);
     } catch (e) { /* fall through */ }
-    const c = canvasOf(s.bmp.width, s.bmp.height); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(s.bmp, 0, 0);
-    return out.embedJpg(new Uint8Array(await (await canvasToBlob(c, "image/jpeg", 0.92)).arrayBuffer()));
+    const k = fitScale(s.bmp.width, s.bmp.height); // phones: about 4 MP (the page keeps its full size)
+    const c = canvasOf(Math.max(1, Math.round(s.bmp.width * k)), Math.max(1, Math.round(s.bmp.height * k))); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = "high"; x.drawImage(s.bmp, 0, 0, c.width, c.height);
+    try { return await out.embedJpg(new Uint8Array(await (await canvasToBlob(c, "image/jpeg", 0.92)).arrayBuffer())); } finally { c.width = c.height = 0; }
   }
 }
 // True if a JPEG has an EXIF orientation other than 1 (then we re-encode so the page is upright).

@@ -18,12 +18,14 @@
       var t = mk(nw, nh), x = t.getContext("2d");
       x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
       x.drawImage(cur, 0, 0, cw, ch, 0, 0, nw, nh);
+      if (cur !== src) { cur.width = 0; cur.height = 0; } // free the previous step now (helps phones)
       cur = t; cw = nw; ch = nh;
     }
     var out = mk(tw, th), o = out.getContext("2d");
     if (bg) { o.fillStyle = bg; o.fillRect(0, 0, tw, th); }
     o.imageSmoothingEnabled = true; o.imageSmoothingQuality = "high";
     o.drawImage(cur, 0, 0, cw, ch, 0, 0, tw, th);
+    if (cur !== src) { cur.width = 0; cur.height = 0; }
     return out;
   }
   function targetSize(w, h, r) {
@@ -43,14 +45,17 @@
     return [Math.max(1, Math.round(w * s)), Math.max(1, Math.round(h * s))];
   }
   async function process(o) {
-    var bmp = await createImageBitmap(o.blob, { imageOrientation: "from-image" });
+    var bmp;
+    try { bmp = await createImageBitmap(o.blob, { imageOrientation: "from-image" }); }
+    catch (e) { throw new Error(/heic|heif/i.test(o.blob.type || "") || /\.(heic|heif)$/i.test(o.blob.name || "") ? "HEIC photos can't be opened in this browser. Save or share the photo as JPG first." : "This image could not be read. It may be damaged, too large for this device, or in a format your browser does not support."); }
     var w = bmp.width, h = bmp.height;
     var ts = targetSize(w, h, o.resize);
+    if (o.maxPx && ts[0] * ts[1] > o.maxPx) { var k = Math.sqrt(o.maxPx / (ts[0] * ts[1])); ts = [Math.max(1, Math.floor(ts[0] * k)), Math.max(1, Math.floor(ts[1] * k))]; } // memory cap (phones)
     var type = o.format === "keep" ? (o.blob.type || "image/png") : o.format;
     if (!/^image\/(jpeg|png|webp|avif)$/.test(type)) type = "image/png";
     var opaque = type === "image/jpeg";
-    var c = drawScaled(bmp, w, h, ts[0], ts[1], opaque ? (o.bg || "#ffffff") : null);
-    bmp.close && bmp.close();
+    var c;
+    try { c = drawScaled(bmp, w, h, ts[0], ts[1], opaque ? (o.bg || "#ffffff") : null); } finally { bmp.close && bmp.close(); }
     var out;
     if (type === "image/png" && o.pngColors > 0 && G.UPNG) {
       var data = c.getContext("2d").getImageData(0, 0, ts[0], ts[1]).data;
@@ -58,8 +63,10 @@
       out = new Blob([buf], { type: "image/png" });
     } else {
       out = await toBlob(c, type, o.quality);
+      if (!out) throw new Error("This image is too large for this device's memory. Try a smaller image.");
       if (out.type !== type) throw new Error("Your browser cannot create " + type.split("/")[1].toUpperCase() + " files.");
     }
+    c.width = 0; c.height = 0;
     var kept = false;
     if (o.keepIfLarger && out.size >= o.blob.size && ts[0] === w && ts[1] === h && (o.format === "keep" || o.blob.type === type)) { out = o.blob; kept = true; }
     return { blob: out, width: ts[0], height: ts[1], srcWidth: w, srcHeight: h, type: out.type, kept: kept };

@@ -2,6 +2,17 @@
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const BASE = document.documentElement.dataset.base || "/";
+// Phones and small tablets: smaller memory budgets, one worker, no WebGPU unless self-tested.
+export const MOBILE = !!(navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) || (matchMedia("(pointer:coarse)").matches && Math.min(screen.width, screen.height) < 820);
+export const LOWMEM = MOBILE || (navigator.deviceMemory || 8) <= 4;
+/** Largest canvas we create in one piece (pixels). Android Chrome often fails above ~16 MP; phones get far less. */
+export const MAX_CANVAS_PX = MOBILE ? 4e6 : LOWMEM ? 16e6 : 40e6;
+export const MAX_SIDE = MOBILE ? 4096 : 16384;
+/** Scale factor (<=1) that keeps w×h within the canvas budget. */
+export function fitScale(w, h, maxPx = MAX_CANVAS_PX, maxSide = MAX_SIDE) { return Math.min(1, Math.sqrt(maxPx / Math.max(1, w * h)), maxSide / Math.max(1, w, h)); }
+/** Asset URL with the same ?v= cache key as this module (used for Worker URLs, which the import map doesn't cover). */
+export const V = new URL(import.meta.url).search;
+export const asset = (p) => BASE + p + V;
 
 const P = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 export const ICON = {
@@ -39,6 +50,107 @@ function initChrome() {
 }
 initChrome();
 
+/* ---------- Translate button: any language via Google, loaded ONLY after the visitor asks ----------
+   1) Google Translate website element translates this page in place (choice kept in the googtrans cookie).
+   2) If it doesn't work within ~6 s (offline, blocked, service gone) a link opens the page through
+      translate.google.com instead. Tool areas, file names and results are marked translate="no". */
+function initTranslate() {
+  const trb = $("#trBtn");
+  if (!trb) return;
+  const SRC = (document.documentElement.lang || "en").split("-")[0];
+  const TRL = [["af","Afrikaans"],["sq","Shqip"],["ar","العربية"],["bn","বাংলা"],["bg","Български"],["ca","Català"],["zh-CN","中文(简体)"],["zh-TW","中文(繁體)"],
+    ["hr","Hrvatski"],["cs","Čeština"],["da","Dansk"],["nl","Nederlands"],["en","English"],["et","Eesti"],["fil","Filipino"],["fi","Suomi"],["fr","Français"],
+    ["de","Deutsch"],["el","Ελληνικά"],["gu","ગુજરાતી"],["ha","Hausa"],["he","עברית"],["hi","हिन्दी"],["hu","Magyar"],["id","Bahasa Indonesia"],["it","Italiano"],
+    ["ja","日本語"],["kn","ಕನ್ನಡ"],["kk","Қазақ"],["ko","한국어"],["lv","Latviešu"],["lt","Lietuvių"],["ms","Bahasa Melayu"],["ml","മലയാളം"],["mr","मराठी"],
+    ["ne","नेपाली"],["no","Norsk"],["fa","فارسی"],["pl","Polski"],["pt","Português"],["pa","ਪੰਜਾਬੀ"],["ro","Română"],["ru","Русский"],["sr","Српски"],
+    ["sk","Slovenčina"],["sl","Slovenščina"],["es","Español"],["sw","Kiswahili"],["sv","Svenska"],["ta","தமிழ்"],["te","తెలుగు"],["th","ไทย"],["tr","Türkçe"],
+    ["uk","Українська"],["ur","اردو"],["uz","Oʻzbek"],["vi","Tiếng Việt"],["yo","Yorùbá"],["zu","isiZulu"]];
+  const d = trb.dataset;
+  const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let menu = null, gtState = 0; // 0 not loaded, 1 loading, 2 ready, 3 failed
+  const gtCookie = () => { const m = document.cookie.match(/(?:^|;\s*)googtrans=([^;]+)/); return m ? decodeURIComponent(m[1]) : ""; };
+  function setCookie(v) {
+    const host = location.hostname, exp = v ? "" : ";expires=Thu, 01 Jan 1970 00:00:00 GMT";
+    document.cookie = "googtrans=" + v + ";path=/" + exp;
+    if (host.indexOf(".") > 0) document.cookie = "googtrans=" + v + ";path=/;domain=" + host + exp;
+  }
+  const proxyURL = (tl) => "https://translate.google.com/translate?sl=" + SRC + "&tl=" + encodeURIComponent(tl) + "&u=" + encodeURIComponent(location.href);
+  const translated = () => /translated-(ltr|rtl)/.test(document.documentElement.className);
+  function loadGT(tl, onFail) {
+    if (gtState !== 0) return;
+    let done = false;
+    const fail = () => { if (done) return; done = true; if (onFail) onFail(); };
+    if (!navigator.onLine) { gtState = 3; fail(); return; }
+    gtState = 1;
+    const box = document.createElement("div"); box.id = "gt-el"; box.hidden = true; document.body.appendChild(box);
+    window.tkGTInit = () => {
+      try { new google.translate.TranslateElement({ pageLanguage: SRC, autoDisplay: false }, "gt-el"); gtState = 2; }
+      catch (e) { gtState = 3; fail(); }
+    };
+    const s = document.createElement("script");
+    s.src = "https://translate.google.com/translate_a/element.js?cb=tkGTInit"; s.async = true;
+    s.onerror = () => { gtState = 3; fail(); };
+    document.head.appendChild(s);
+    setTimeout(() => { if (gtState !== 2 || (tl && !translated())) { if (gtState !== 2) gtState = 3; fail(); } }, 6000);
+  }
+  function closeMenu() { if (menu) { menu.hidden = true; trb.setAttribute("aria-expanded", "false"); } }
+  function pick(tl, label) {
+    const status = menu.querySelector(".tr-status");
+    if (tl === SRC) { setCookie(""); location.reload(); return; }
+    setCookie("/" + SRC + "/" + tl);
+    status.textContent = d.trWait || "…";
+    const failed = () => {
+      if (translated()) { status.innerHTML = ""; closeMenu(); return; }
+      setCookie("");
+      status.innerHTML = (navigator.onLine ? "" : '<span class="tr-off">' + esc(d.trOffline || "") + "</span>") +
+        '<a class="tr-open" href="' + esc(proxyURL(tl)) + '" target="_blank" rel="noopener nofollow">' + esc((d.trOpen || "Open translated page") + " (" + label + ")") + "</a>";
+    };
+    if (gtState === 2) {
+      const sel = document.querySelector("select.goog-te-combo");
+      if (sel) { sel.value = tl; sel.dispatchEvent(new Event("change")); }
+      setTimeout(() => { if (translated()) { status.innerHTML = ""; closeMenu(); } else failed(); }, 4000);
+    } else if (gtState === 3) failed();
+    else loadGT(tl, failed);
+    if (gtState !== 3) {
+      const t0 = Date.now(), iv = setInterval(() => {
+        if (translated()) { clearInterval(iv); status.innerHTML = ""; closeMenu(); }
+        else if (Date.now() - t0 > 7000) clearInterval(iv);
+      }, 300);
+    }
+  }
+  function buildMenu() {
+    menu = document.createElement("div");
+    menu.hidden = true;
+    menu.className = "trmenu notranslate"; menu.setAttribute("translate", "no"); menu.setAttribute("role", "dialog");
+    menu.setAttribute("aria-label", d.trTitle || "Translate");
+    const cur = gtCookie().split("/")[2] || "";
+    const list = TRL.filter((x) => x[0] !== SRC).map((x) => '<button type="button" lang="' + x[0] + '" data-tl="' + x[0] + '"' + (x[0] === cur ? ' class="on"' : "") + ">" + esc(x[1]) + "</button>").join("");
+    menu.innerHTML = '<div class="tr-head"><b>' + esc(d.trTitle || "Translate") + '</b><button type="button" class="tr-x" aria-label="Close">&times;</button></div>' +
+      '<p class="tr-note">' + esc(d.trNote || "") + "</p>" +
+      (cur ? '<button type="button" class="tr-orig" data-tl="' + SRC + '">' + esc(d.trOrig || "Original") + "</button>" : "") +
+      '<div class="tr-status" aria-live="polite"></div><div class="tr-list">' + list + "</div>";
+    trb.parentNode.appendChild(menu);
+    menu.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.classList.contains("tr-x")) { closeMenu(); return; }
+      if (b.dataset.tl) pick(b.dataset.tl, b.textContent);
+    });
+  }
+  trb.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!menu) buildMenu();
+    menu.hidden = !menu.hidden;
+    trb.setAttribute("aria-expanded", menu.hidden ? "false" : "true");
+  });
+  document.addEventListener("click", (e) => { if (menu && !menu.hidden && !e.target.closest(".trmenu") && !trb.contains(e.target)) closeMenu(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
+  // a visitor who already chose a language keeps it on the next page (only then is Google's script loaded)
+  const c0 = gtCookie().split("/")[2];
+  if (c0 && c0 !== SRC) loadGT(null, () => setCookie(""));
+}
+initTranslate();
+
 /* ---------- Formatting ---------- */
 export function fmtBytes(n) {
   if (!isFinite(n)) return "-";
@@ -61,7 +173,57 @@ export function toast(msg, kind = "") {
   let host = $(".toast-host");
   if (!host) { host = document.createElement("div"); host.className = "toast-host"; host.setAttribute("role", "status"); document.body.appendChild(host); }
   const el = document.createElement("div"); el.className = "toast " + kind; el.textContent = msg; host.appendChild(el);
-  setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity .3s"; setTimeout(() => el.remove(), 320); }, kind === "err" ? 5200 : 2800);
+  if (kind === "err" && SUP_ON) { el.append(" "); el.appendChild(reportLink(msg)); }
+  setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity .3s"; setTimeout(() => el.remove(), 320); }, kind === "err" ? 9000 : 2800);
+}
+
+/* ---------- "Report a problem" (mailto, translate-friendly) ---------- */
+// The address is set in ONE place: SUPPORT_EMAIL in src/build.py, emitted as <html data-sup> (reversed + base64).
+// It is decoded only on click, so the plain address never appears in the page source. Empty = all report links hidden.
+const SUP_ON = !!document.documentElement.dataset.sup;
+function supportAddress() { try { return atob(document.documentElement.dataset.sup || "").split("").reverse().join(""); } catch (e) { return ""; } }
+export function reportHref(tool, extra = "") {
+  const f = document.querySelector(".ftr .report-link");
+  tool = tool || (f && f.dataset.tool) || (document.querySelector("h1") || {}).textContent || "website";
+  const fb = tool === "feedback";
+  const body = fb ? "Hi Tabkiln team,\n\n" : "Hi Tabkiln team,\n\nWhat went wrong:\n" + (extra ? "(the page said: " + String(extra).slice(0, 200) + ")\n" : "") + "\n\nMy phone or computer, and browser (for example: Redmi 12, Chrome):\n\nPlease attach a screenshot of the problem. Thank you!\n\nPage: " + location.href.split("#")[0] + "\n";
+  return "mailto:" + supportAddress() + "?subject=" + encodeURIComponent(fb ? "Tabkiln feedback" : "Tabkiln problem: " + tool) + "&body=" + encodeURIComponent(body);
+}
+export function reportLink(extra = "") {
+  const a = document.createElement("a"); a.className = "report-link report-inline"; a.setAttribute("translate", "yes");
+  a.href = "#"; a.rel = "nofollow"; a.dataset.extra = String(extra).slice(0, 200); a.textContent = "Report a problem";
+  a.title = "Something not working? Send us a screenshot and we'll fix it.";
+  return a;
+}
+document.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest(".report-link"); if (!a) return;
+  e.stopPropagation();
+  if (!SUP_ON) { e.preventDefault(); return; }
+  // Put the real mailto on the link only for this click and let the browser follow it natively (most reliable on Android),
+  // then put "#" back so the address doesn't stay in the page.
+  const href = reportHref(a.classList.contains("report-inline") ? "" : a.dataset.tool, a.dataset.extra || "");
+  a.href = href;
+  document.dispatchEvent(new CustomEvent("tk-report", { detail: href })); // (used by QA)
+  setTimeout(() => { a.href = "#"; }, 1500);
+}, true);
+// Add a report link next to every failed state (file rows, error notices). Works for all tools without touching each one.
+function addReports(root) {
+  const els = root.querySelectorAll ? root.querySelectorAll(".pill.err, .notice.err") : [];
+  for (const el of [...(root.matches && root.matches(".pill.err, .notice.err") ? [root] : []), ...els]) {
+    const host = el.classList.contains("notice") ? el.querySelector("div") || el : el.parentElement;
+    if (!host || host.querySelector(".report-inline")) continue;
+    host.append(" "); host.appendChild(reportLink(host.textContent.trim()));
+  }
+}
+if (SUP_ON) {
+  const start = () => {
+    document.querySelectorAll(".report-line, .contact-email").forEach((e) => (e.hidden = false));
+    document.querySelectorAll(".contact-soon").forEach((e) => (e.hidden = true));
+    const app = document.querySelector("main") || document.body;
+    if (typeof MutationObserver !== "undefined") new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) addReports(n); }).observe(app, { childList: true, subtree: true });
+    addReports(app);
+  };
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", start) : start();
 }
 
 /* ---------- Dropzone ---------- */
@@ -139,7 +301,7 @@ export function downloadBlob(blob, name) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  setTimeout(() => URL.revokeObjectURL(a.href), 300000); // Android Chrome may start saving late; keep the URL alive a while
 }
 let jszipP;
 export async function zipFiles(items, zipName = "tabkiln-files.zip", onProgress) {
@@ -157,7 +319,7 @@ export async function zipFiles(items, zipName = "tabkiln-files.zip", onProgress)
 const scripts = {};
 export function loadScript(src) {
   if (!scripts[src]) scripts[src] = new Promise((res, rej) => {
-    const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("Could not load " + src)); document.head.appendChild(s);
+    const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => { delete scripts[src]; s.remove(); rej(new Error("Could not load " + src)); }; document.head.appendChild(s);
   });
   return scripts[src];
 }
@@ -200,13 +362,16 @@ export async function decodeImage(file) {
     try {
       const img = new Image(); img.src = url; await img.decode();
       return await createImageBitmap(img);
-    } catch (e2) { throw new Error("This image could not be read. It may be damaged or in a format your browser does not support."); }
+    } catch (e2) {
+      if (/\.(heic|heif)$/i.test(file.name || "") || /heic|heif/i.test(file.type || "")) throw new Error("HEIC photos can't be opened in this browser. Save or share the photo as JPG first (on iPhone: Settings → Camera → Formats → Most Compatible).");
+      throw new Error("This image could not be read. It may be damaged or in a format your browser does not support.");
+    }
     finally { URL.revokeObjectURL(url); }
   }
 }
 export function canvasOf(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
 export function canvasToBlob(c, type, q) {
-  return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("Your browser could not create a " + type + " file."))), type, q));
+  return new Promise((res, rej) => { try { c.toBlob((b) => (b ? res(b) : rej(friendly(c.width * c.height > 8e6 ? "This image is too large for this device's memory. Try a smaller file or a lower resolution." : "Your browser could not create a " + String(type).split("/")[1].toUpperCase() + " file."))), type, q); } catch (e) { rej(e); } });
 }
 export function thumbFromBitmap(bmp, size = 112) {
   const s = Math.min(1, size / Math.max(bmp.width, bmp.height));
@@ -268,7 +433,16 @@ export function notice(host, html, kind = "") {
   const el = document.createElement("div"); el.className = "notice " + kind;
   el.innerHTML = (kind === "info" ? ICON.info : ICON.alert) + `<div>${html}</div>`; host.appendChild(el); return el;
 }
-export function errMsg(e) { return (e && (e.message || String(e))) || "Something went wrong."; }
+const TECH = /Could not load|onnxruntime|ERROR_CODE|WGPU|OrtRun|is not a function|is not defined|undefined|null|Cannot read|Cannot set|TypeError|RangeError|ReferenceError|SyntaxError|DOMException|NotReadableError|out of memory|Array buffer allocation|Maximum call stack|\/mnt\/|\.js:\d|wasm|abort|Aborted|NetworkError|Failed to fetch|Load failed|Worker|InvalidStateError|EncodingError/i;
+/** Short, friendly message for users. Technical details only go to the console. */
+export function errMsg(e, fallback = "This file couldn't be processed on this device. Try a smaller file.") {
+  if (e && e.friendly) return e.message;
+  const m = String((e && (e.message || e)) || "");
+  if (!m || m.length > 170 || TECH.test(m)) { console.warn("[tabkiln] error detail:", m.slice(0, 500), e && e.stack ? String(e.stack).slice(0, 400) : ""); return /Failed to fetch|NetworkError|Load failed|Could not load/i.test(m) ? "A file needed for this tool couldn't be downloaded. Check your internet connection and try again." : fallback; }
+  return m;
+}
+/** Make an Error whose message is safe to show as-is. */
+export function friendly(msg, detail) { const e = new Error(msg); e.friendly = true; if (detail) { e.detail = String(detail).slice(0, 500); console.warn("[tabkiln]", msg, e.detail); } return e; }
 
 /* Warn before leaving with unsaved results */
 let dirty = false;

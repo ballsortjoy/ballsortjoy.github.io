@@ -1,5 +1,5 @@
 // Image Compressor + Image Converter/Resizer (batch). mode = "compress" | "convert"
-import { warm, $, ICON, dropzone, fileRow, button, fmtBytes, baseName, toast, zipFiles, downloadBlob, thumbFromBitmap, decodeImage, canEncode, compareView, seg, bindRange, errMsg, setDirty, progressPanel } from "../core.js";
+import { warm, $, ICON, dropzone, fileRow, button, fmtBytes, baseName, toast, zipFiles, downloadBlob, thumbFromBitmap, decodeImage, canEncode, compareView, seg, bindRange, errMsg, setDirty, progressPanel, MOBILE } from "../core.js";
 import { processImage } from "../imgpool.js";
 
 const EXT = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" };
@@ -90,7 +90,7 @@ export async function init(mode) {
       items.push(it);
       it.row.actions([button("", { icon: ICON.x, cls: "sm ghost", title: "Remove", onClick: () => remove(it) })]);
       decodeImage(f).then((b) => { it.dims = [b.width, b.height]; it.row.thumb(thumbFromBitmap(b)); b.close && b.close(); it.row.el.querySelector(".sz").textContent = `${fmtBytes(f.size)} · ${it.dims[0]}×${it.dims[1]}`; })
-        .catch((e) => { it.bad = errMsg(e); it.row.status(`<span class="pill err">Can't read</span>`); });
+        .catch((e) => { it.bad = errMsg(e); it.row.status(`<span class="pill err">Can't read</span> <span class="small muted">${it.bad.replace(/[<>&]/g, "")}</span>`); });
     }
     updateVis();
     run();
@@ -105,7 +105,7 @@ export async function init(mode) {
   function opts(it) {
     const f = fmtSeg.get();
     const r = { mode: rmode.value, width: +$("#rw").value || 0, height: +$("#rh").value || 0, percent: +$("#rp").value };
-    return { blob: it.file, format: f, quality: +$("#q").value / 100, resize: r, pngColors: PC[+$("#pc").value], bg: $("#bg").value, keepIfLarger: $("#keep").checked };
+    return { blob: it.file, format: f, quality: +$("#q").value / 100, resize: r, pngColors: PC[+$("#pc").value], bg: $("#bg").value, keepIfLarger: $("#keep").checked, maxPx: MOBILE ? 36e6 : 120e6 };
   }
   let gen = 0;
   async function run(force) {
