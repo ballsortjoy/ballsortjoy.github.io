@@ -210,6 +210,18 @@
     if (c0 && c0 !== SRC) loadGT(null, function () { setCookie(""); });
   }
 
+  // ---- "Report a problem" links: the support address is stored reversed + base64 and turned into a mailto: link only on tap
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[data-rm]");
+    if (!a) return;
+    e.preventDefault();
+    try {
+      var m = atob(a.getAttribute("data-rm")).split("").reverse().join("");
+      location.href = "mailto:" + m + "?subject=" + encodeURIComponent(a.getAttribute("data-rs") || "") +
+        "&body=" + encodeURIComponent(a.getAttribute("data-rb") || "");
+    } catch (err) {}
+  });
+
   // ---- home: continue playing
   var rs = $("recent-strip");
   if (rs) {
