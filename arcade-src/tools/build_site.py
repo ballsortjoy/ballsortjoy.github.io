@@ -13,7 +13,7 @@ import json, os, re, html, shutil, random, argparse, datetime
 from collections import defaultdict, Counter
 import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import blog
-from seo_text import HOME_TITLE, HOME_DESC, HOME_H1, HOME_INTRO, HOME_FAQ, CAT_SEO
+from seo_text import HOME_TITLE, HOME_DESC, HOME_H1, HOME_INTRO, HOME_FAQ, CAT_SEO, LANDING, LANDING_MIN
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "site")
@@ -115,7 +115,28 @@ def game_desc(g):
     where = "on phone or PC" if g.get("mobile") else "in your browser"
     art = "an" if kw[0] in "aeiou" else "a"
     head = f"Play {g['title']} online free - {art} {kw} with no download, {where}. "
-    return cut(head + g["description"], 158)
+    return cut(head + g["description"], DESC_MAX)
+
+DESC_MAX = 155   # Google shows roughly 150-160 chars; keep every meta description at or under 155 (clean word cut + "…")
+
+def landing_games(spec, games):
+    """Games for a long-tail landing page: title regex, OR (one of the tags AND description regex). GameMonetize first."""
+    m = spec["match"]
+    tre, dre = re.compile(m["title"], re.I), re.compile(m.get("desc") or m["title"], re.I)
+    nt = re.compile(m["not_title"], re.I) if m.get("not_title") else None
+    tags, notc = set(m.get("tags") or []), set(m.get("not_cat") or [])
+    out = []
+    for g in games:
+        t = g["title"]
+        if (nt and nt.search(t)) or g["cat"] in notc or g["category"] in notc: continue
+        gt = set(x.lower() for x in (g.get("tags_all") or g["tags"]))
+        if tre.search(t) or (tags & gt and dre.search(g["description"] or "")): out.append(g)
+    return sorted(out, key=lambda g: (g["provider"] != GM_FIRST, g["rank"], g["provider"]))
+
+def popular_row(live_landing, rel, title="Popular searches"):
+    if not live_landing: return ""
+    return (f'<section class="popular"><h2>{esc(title)}</h2><div class="tagcloud">' +
+            "".join(f'<a href="{rel}play/{L["slug"]}/">{esc(L["h1"])}</a>' for L in live_landing) + '</div></section>')
 
 # ---------------------------------------------------------------- build
 def main():
@@ -130,6 +151,7 @@ def main():
     for g in games:
         g["cat"] = CAT_FOLD.get(g["category"], g["category"])
         g["cslug"] = slugify(g["cat"])
+        g["tags_all"] = [t for t in (g.get("tags") or []) if t]
         g["tags"] = [t for t in (g.get("tags") or []) if t and len(t) <= 24 and t.lower() not in ("no blood", "html5", "mobile", "desktop")][:8]
     n = len(games)
     N_TXT = f"{(n // 100) * 100:,}+" if n % 100 else f"{n:,}"
@@ -137,6 +159,12 @@ def main():
     for g in games: bycat[g["cat"]].append(g)
     for c in bycat: bycat[c].sort(key=lambda g: (g["provider"] != GM_FIRST, g["rank"], g["provider"]))  # GameMonetize first (earns), GD after
     assert set(bycat) <= set(CAT_ORDER), set(bycat) - set(CAT_ORDER)
+    # long-tail landing pages: only those with enough real matching games
+    landing = []
+    for L in LANDING:
+        items = landing_games(L, games)
+        if len(items) >= LANDING_MIN: landing.append(dict(L, items=items))
+        else: print(f"landing skipped (only {len(items)} games): {L['slug']}")
 
     # "New" = newest in each provider feed (feeds list newest first), interleaved
     gm = sorted([g for g in games if g["provider"] == "gamemonetize"], key=lambda g: g["rank"])
@@ -203,7 +231,8 @@ def main():
             (row("New this week", week_new, rel, more="new/", rid=' id="new-week"') if week_new else ""),
             row("New games", [g for g in newest if g not in week_new][:24], rel, more="new/"),
             '<section class="cats"><h2>Categories</h2><div class="catgrid">' + "".join(
-                f'<a href="c/{slugify(c)}/"><b>{esc(c)}</b><span>{len(bycat[c])} games</span></a>' for c in CAT_ORDER) + '</div></section>']
+                f'<a href="c/{slugify(c)}/"><b>{esc(c)}</b><span>{len(bycat[c])} games</span></a>' for c in CAT_ORDER) + '</div></section>',
+            popular_row(landing, rel)]
     for i, c in enumerate(CAT_ORDER):
         body.append(row(f"{c} games", bycat[c][:16], rel, more=f"c/{slugify(c)}/"))
         if i == 4: body.append('<div class="ad-slot ad-wide" data-slot="home-mid">Ad space</div>')
@@ -221,13 +250,14 @@ def main():
     urls.append((URL, "1.0"))
 
     # ---- grid pages (category, new)
-    def grid_page(path, h1, blurb, items, title, desc, crumbs, intro=""):
+    def grid_page(path, h1, blurb, items, title, desc, crumbs, intro="", pop=False):
         rel = "../" * path.count("/")
         bc = " › ".join([f'<a href="{rel}">Home</a>'] + crumbs)
         body = (f'<nav class="crumbs">{bc}</nav><section class="ghead"><h1>{esc(h1)}</h1><p>{esc(blurb)} <span class="cnt">{len(items)} games</span></p></section>'
                 '<div class="ad-slot ad-wide" data-slot="grid-top">Ad space</div>'
                 f'<div class="grid">{"".join(card(g, rel) for g in items)}</div>'
-                + (f'<section class="prose seo-text"><h2>About these games</h2><p>{esc(intro)}</p></section>' if intro else ""))
+                + (f'<section class="prose seo-text"><h2>About these games</h2><p>{esc(intro)}</p></section>' if intro else "")
+                + (popular_row(landing, rel) if pop else ""))
         jl = {"@context": "https://schema.org", "@type": "CollectionPage", "name": h1, "url": URL + path,
               "breadcrumb": {"@type": "BreadcrumbList", "itemListElement": [
                   {"@type": "ListItem", "position": 1, "name": "Home", "item": URL},
@@ -236,7 +266,35 @@ def main():
         urls.append((URL + path, "0.8"))
     for c in CAT_ORDER:
         h1, ttl, dsc, intro = CAT_SEO[c]
-        grid_page(f"c/{slugify(c)}/", h1, CAT_BLURB[c], bycat[c], ttl, dsc, [esc(c)], intro)
+        grid_page(f"c/{slugify(c)}/", h1, CAT_BLURB[c], bycat[c], ttl, dsc, [esc(c)], intro, pop=True)
+    # ---- long-tail landing pages /play/<slug>/ (refreshed by every nightly build)
+    live_post = {p["slug"]: p for p in blog_live}
+    for L in landing:
+        path, rel, items = f"play/{L['slug']}/", "../../", L["items"]
+        canon = URL + path
+        cats_html = " · ".join(f'<a href="{rel}c/{slugify(c)}/">{esc(c)} games</a>' for c in L["cats"] if c in CAT_ORDER)
+        posts = [live_post[s_] for s_ in L["posts"] if s_ in live_post]
+        posts_html = ("<h2>Guides on the blog</h2><ul>" + "".join(f'<li><a href="{rel}blog/{p["slug"]}/">{esc(p["title"])}</a></li>' for p in posts) + "</ul>") if posts else ""
+        faq_html = "".join(f"<h3>{esc(q)}</h3><p>{esc(a_)}</p>" for q, a_ in L["faq"])
+        others = [x for x in landing if x["slug"] != L["slug"]]
+        body = (f'<nav class="crumbs"><a href="{rel}">Home</a> › {esc(L["h1"])}</nav>'
+                f'<section class="ghead"><h1>{esc(L["h1"])}</h1><p>{esc(L["blurb"])} Free, no download. <span class="cnt">{len(items)} games</span></p></section>'
+                '<div class="ad-slot ad-wide" data-slot="grid-top">Ad space</div>'
+                f'<div class="grid">{"".join(card(g, rel, lazy=i >= 8) for i, g in enumerate(items))}</div>'
+                f'<section class="prose seo-text"><h2>About {esc(L["label"].lower() if L["label"][0] != "." else L["label"])}</h2><p>{esc(L["intro"])}</p>'
+                f'<p>More to explore: {cats_html}</p>{posts_html}'
+                f'<h2>Frequently asked questions</h2>{faq_html}</section>'
+                + popular_row(others, rel, "More popular searches"))
+        jl = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": L["h1"], "url": canon, "description": L["desc"],
+               "mainEntity": {"@type": "ItemList", "numberOfItems": len(items), "itemListElement": [
+                   {"@type": "ListItem", "position": i + 1, "url": URL + f"g/{g['slug']}/", "name": g["title"]} for i, g in enumerate(items[:20])]},
+               "breadcrumb": {"@type": "BreadcrumbList", "itemListElement": [
+                   {"@type": "ListItem", "position": 1, "name": "Home", "item": URL},
+                   {"@type": "ListItem", "position": 2, "name": L["h1"], "item": canon}]}},
+              {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+                  {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q, a_ in L["faq"]]}]
+        write(path + "index.html", shell(rel=rel, title=L["title"], desc=L["desc"], canonical=canon, body=body, og_image=items[0]["thumb"], jsonld=jl))
+        urls.append((canon, "0.8"))
     grid_page("new/", "New Games", "The newest games added to JoltJoy.", newest[:240], f"New Games - Latest Free Online Games | {BRAND}",
               "The newest free online games on JoltJoy. Fresh puzzle, racing, arcade and action games to play instantly in your browser.", ["New"])
 
@@ -309,7 +367,7 @@ def main():
     write(".nojekyll", "")
     stats = {"games": len(games), "per_provider": dict(Counter(g["provider"] for g in games)),
              "per_category": {c: len(bycat[c]) for c in CAT_ORDER}, "pages_in_sitemap": len(urls), "site_url": URL,
-             "blog_posts_live": len(blog_live)}
+             "blog_posts_live": len(blog_live), "landing_pages": {L["slug"]: len(L["items"]) for L in landing}}
     json.dump(stats, open(os.path.join(ROOT, "data", "build-stats.json"), "w"), indent=1)
     print(json.dumps(stats))
 
