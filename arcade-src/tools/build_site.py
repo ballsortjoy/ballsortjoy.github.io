@@ -13,6 +13,7 @@ import json, os, re, html, shutil, random, argparse, datetime
 from collections import defaultdict, Counter
 import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import blog
+import i18n
 from seo_text import HOME_TITLE, HOME_DESC, HOME_H1, HOME_INTRO, HOME_FAQ, CAT_SEO, LANDING, LANDING_MIN
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -56,38 +57,76 @@ def cut(s, n):
     return s if len(s) <= n else s[:n - 1].rsplit(" ", 1)[0].rstrip(",.;:-") + "…"
 
 # ---------------------------------------------------------------- page shell
-def shell(*, rel, title, desc, canonical, body, og_image=None, jsonld=None, extra_head="", body_class="", og_type="website"):
-    """rel = relative prefix from this page to site root ('' or '../' or '../../')."""
+def shell(*, rel, title, desc, canonical, body, og_image=None, jsonld=None, extra_head="", body_class="", og_type="website",
+          lang="en", alt=None):
+    """rel = relative prefix from this page to site root ('' or '../' or '../../').
+    lang = page language code (en/es/pt); alt = {lang code: site-relative path} for pages that exist in several languages."""
+    L = i18n.lang_info(lang)
+    hl = "".join(f'<link rel="alternate" hreflang="{i18n.lang_info(c)["hreflang"]}" href="{esc(SITE_URL + alt[c])}">' for c in i18n.ORDER if alt and c in alt)
+    if alt and "en" in alt: hl += f'<link rel="alternate" hreflang="x-default" href="{esc(SITE_URL + alt["en"])}">'
+    loc = f'<meta property="og:locale" content="{L["og_locale"]}">' if L.get("og_locale") else ""
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ""
     ogi = f'<meta property="og:image" content="{esc(og_image)}"><meta name="twitter:image" content="{esc(og_image)}">' if og_image else ""
-    return f"""<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8">
+    return f"""<!doctype html><html lang="{L['hreflang']}" data-theme="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title>
-<meta name="description" content="{esc(desc)}"><link rel="canonical" href="{esc(canonical)}">
-<meta property="og:type" content="{og_type}"><meta property="og:site_name" content="{BRAND}"><meta property="og:title" content="{esc(title)}">
+<meta name="description" content="{esc(desc)}"><link rel="canonical" href="{esc(canonical)}">{hl}
+<meta property="og:type" content="{og_type}"><meta property="og:site_name" content="{BRAND}">{loc}<meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{esc(canonical)}">{ogi}
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14121f">
 <link rel="icon" href="{rel}assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{rel}assets/style.css">
 <script>try{{var t=localStorage.getItem("jj-theme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>{extra_head}{ld}
 </head><body class="{body_class}" data-root="{rel}">
-{header(rel)}
+{header(rel, lang, alt)}
 <main id="main">{body}</main>
-{footer(rel)}
+{footer(rel, lang)}
 <script src="{rel}assets/app.js" defer></script></body></html>"""
 
-def header(rel):
-    chips = f'<a class="chip-blog" href="{rel}blog/">Blog</a>' + "".join(f'<a href="{rel}c/{slugify(c)}/">{esc(c)}</a>' for c in CAT_ORDER)
+def header(rel, lang="en", alt=None):
+    if lang == "en":
+        T = dict(i18n.TR_EN, search_ph="Search %%N%% games…", search_aria="Search games", search_btn="Search",
+                 home_aria=f"{BRAND} home", theme="Dark / light", cats_aria="Categories", blog="Blog")
+        lr = rel
+        chips = f'<a class="chip-blog" href="{rel}blog/">Blog</a>' + "".join(f'<a href="{rel}c/{slugify(c)}/">{esc(c)}</a>' for c in CAT_ORDER)
+    else:
+        T, C = i18n.T[lang], i18n.CONTENT[lang]; lr = rel + lang + "/"
+        chips = f'<a class="chip-blog" href="{lr}blog/">{esc(T["blog"])}</a>' + "".join(f'<a href="{lr}c/{C.CAT_SLUG[c]}/">{esc(C.CAT_NAME[c])}</a>' for c in CAT_ORDER)
+    theme_aria = "Switch dark/light mode" if lang == "en" else T["theme"]
     return f"""<header class="top"><div class="bar">
-<a class="logo" href="{rel}" aria-label="{BRAND} home"><span class="mark">J</span><span>Jolt<b>Joy</b></span></a>
-<div class="search" role="search"><input id="q" type="search" placeholder="Search %%N%% games…" autocomplete="off" aria-label="Search games">
-<button id="qgo" aria-label="Search"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg></button>
+<a class="logo notranslate" translate="no" href="{lr}" aria-label="{esc(T['home_aria'])}"><span class="mark">J</span><span>Jolt<b>Joy</b></span></a>
+<div class="search" role="search"><input id="q" type="search" placeholder="{esc(T['search_ph'])}" autocomplete="off" aria-label="{esc(T['search_aria'])}">
+<button id="qgo" aria-label="{esc(T['search_btn'])}"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg></button>
 <div id="sugg" class="sugg" hidden></div></div>
-<button id="theme" class="icon-btn" aria-label="Switch dark/light mode" title="Dark / light"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
-</div><nav class="chips" aria-label="Categories">{chips}</nav></header>"""
+{lang_switch(rel, lang, alt, T)}
+<button id="theme" class="icon-btn" aria-label="{esc(theme_aria)}" title="{esc(T['theme'])}"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
+</div><nav class="chips" aria-label="{esc(T['cats_aria'])}">{chips}</nav></header>"""
 
-def footer(rel):
+GLOBE = ('<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.9a15.7 15.7 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8.2 8.2 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4H4.3zm.8 2h2.9c.3 1.3.8 2.5 1.4 3.6A8 8 0 0 1 5.1 16zM8 8H5.1a8 8 0 0 1 4.3-3.6C8.8 5.5 8.4 6.7 8 8zm4 12c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4zm.3 5.6c.6-1.1 1.1-2.3 1.4-3.6h2.9a8 8 0 0 1-4.3 3.6zm1.7-5.6a16.5 16.5 0 0 0 0-4h3.4a8.2 8.2 0 0 1 0 4h-3.4z"/></svg>')
+
+def lang_switch(rel, lang, alt, T):
+    """EN / ES / PT links (to the same page in that language when it exists, else that language's home) + Translate button."""
+    links = []
+    for c in i18n.ORDER:
+        if c != "en" and c not in i18n.CONTENT: continue
+        info = i18n.lang_info(c)
+        path = alt[c] if alt and c in alt else ("" if c == "en" else c + "/")
+        cur = ' aria-current="true" class="on"' if c == lang else ""
+        links.append(f'<a href="{rel}{path}" hreflang="{info["hreflang"]}" lang="{info["hreflang"]}" title="{esc(info["name"])}"{cur}>{info["label"]}</a>')
+    data = " ".join(f'data-{k.replace("_", "-")}="{esc(T[k])}"' for k in ("tr_title", "tr_note", "tr_orig", "tr_open", "tr_wait"))
+    return (f'<nav class="langs notranslate" translate="no" aria-label="{esc(T["lang_aria"])}">{"".join(links)}</nav>'
+            f'<button id="tr" class="icon-btn" type="button" aria-label="{esc(T["tr_aria"])}" title="{esc(T["tr_title"])}" aria-haspopup="true" aria-expanded="false" {data}>{GLOBE}</button>')
+
+def footer(rel, lang="en"):
+    if lang != "en": return footer_l(rel, lang)
     return f"""<footer class="foot"><div class="ad-slot ad-wide" data-slot="footer-leaderboard">Ad space</div>
 <nav><a href="{rel}blog/">Blog</a><a href="{rel}about/">About</a><a href="{rel}contact/">Contact</a><a href="{rel}privacy/">Privacy Policy</a><a href="{rel}terms/">Terms</a><a href="{rel}dmca/">DMCA / Content removal</a><a href="{rel}tags/">All tags</a></nav>
 <p>© {YEAR} {BRAND}. Games are made by their developers and provided by third-party distributors (GameMonetize, GameDistribution). All game names and artwork belong to their owners.</p></footer>"""
+
+def footer_l(rel, lang):
+    T = i18n.T[lang]; lr = rel + lang + "/"
+    return (f'<footer class="foot"><div class="ad-slot ad-wide" data-slot="footer-leaderboard">{esc(T["ad"])}</div>'
+            f'<nav><a href="{lr}blog/">{esc(T["blog"])}</a><a href="{rel}about/">{esc(T["foot_about"])}</a><a href="{rel}contact/">{esc(T["foot_contact"])}</a>'
+            f'<a href="{rel}privacy/">{esc(T["foot_privacy"])}</a><a href="{rel}terms/">{esc(T["foot_terms"])}</a><a href="{rel}dmca/">{esc(T["foot_dmca"])}</a><a href="{rel}tags/">{esc(T["foot_tags"])}</a></nav>'
+            f'<p>© {YEAR} {BRAND}. {esc(T["foot_note"])}</p></footer>')
 
 def card(g, rel, lazy=True):
     ld = ' loading="lazy" decoding="async"' if lazy else ""
@@ -143,8 +182,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--site-url", default="https://ballsortjoy.github.io/arcade/")
     ap.add_argument("--base-path", default="/arcade/")
+    ap.add_argument("--langs", default=os.environ.get("JJ_LANGS", "es,pt"),
+                    help="extra languages to build next to English (comma list, '' = English only). Default: es,pt")
     a = ap.parse_args()
     URL = a.site_url.rstrip("/") + "/"
+    global SITE_URL; SITE_URL = URL
+    i18n.load(a.langs.split(","))
+    for w in i18n.WARNINGS: print("i18n warning:", w)
+    LC = i18n.CONTENT                     # {code: content module}
+    ALTS = {}                             # absolute url -> {hreflang: absolute url} for the sitemap
     BASE = "/" + a.base_path.strip("/") + "/" if a.base_path.strip("/") else "/"
 
     games = json.load(open(os.path.join(ROOT, "data", "games.json")))
@@ -218,8 +264,20 @@ def main():
     write("data/search.json", json.dumps(idx, ensure_ascii=False, separators=(",", ":")))
 
     # ---- blog (scheduled posts: only those whose publish time has passed)
+    # translated posts (blog/posts/<code>/*.md with translation_of: <english slug>), live when their publish time passed
+    blog_tr = {c: {p["translation_of"]: p for p in blog.published(blog.load_posts(ROOT, sub=c)) if p.get("translation_of")} for c in LC}
+    en_live_slugs = {p["slug"] for p in blog.published(blog.load_posts(ROOT))}
+    for c in blog_tr: blog_tr[c] = {k: v for k, v in blog_tr[c].items() if k in en_live_slugs}
+    blog.TR_SLUGS.clear()
+    for c in blog_tr:
+        for k, v in blog_tr[c].items(): blog.TR_SLUGS.setdefault(k, {})[c] = v["slug"]
+    def post_alt(p):
+        tr = {c: f"{c}/blog/{blog_tr[c][p['slug']]['slug']}/" for c in LC if p["slug"] in blog_tr[c]}
+        return dict({"en": f"blog/{p['slug']}/"}, **tr) if tr else None
     blog_live, blog_log = blog.build(root=ROOT, out_write=write, shell=shell, URL=URL, games_list=games,
-                                     cat_order=CAT_ORDER, brand=BRAND, urls=urls)
+                                     cat_order=CAT_ORDER, brand=BRAND, urls=urls,
+                                     alt_for=post_alt if LC else None,
+                                     index_alt=dict({"en": "blog/"}, **{c: f"{c}/blog/" for c in LC}) if LC else None)
     for kind, what in blog_log: print(f"blog warning: {kind} {what}")
 
     # ---- home
@@ -246,11 +304,12 @@ def main():
                               jsonld=[{"@context": "https://schema.org", "@type": "WebSite", "name": BRAND, "url": URL,
                                       "potentialAction": {"@type": "SearchAction", "target": URL + "search/?q={q}", "query-input": "required name=q"}},
                                       {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
-                                          {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q, a_ in HOME_FAQ]}]))
+                                          {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q, a_ in HOME_FAQ]}],
+                              **alt_kw(dict({"en": ""}, **{c: c + "/" for c in LC}) if LC else None)))
     urls.append((URL, "1.0"))
 
     # ---- grid pages (category, new)
-    def grid_page(path, h1, blurb, items, title, desc, crumbs, intro="", pop=False):
+    def grid_page(path, h1, blurb, items, title, desc, crumbs, intro="", pop=False, alt=None):
         rel = "../" * path.count("/")
         bc = " › ".join([f'<a href="{rel}">Home</a>'] + crumbs)
         body = (f'<nav class="crumbs">{bc}</nav><section class="ghead"><h1>{esc(h1)}</h1><p>{esc(blurb)} <span class="cnt">{len(items)} games</span></p></section>'
@@ -262,11 +321,12 @@ def main():
               "breadcrumb": {"@type": "BreadcrumbList", "itemListElement": [
                   {"@type": "ListItem", "position": 1, "name": "Home", "item": URL},
                   {"@type": "ListItem", "position": 2, "name": h1, "item": URL + path}]}}
-        write(path + "index.html", shell(rel=rel, title=title, desc=desc, canonical=URL + path, body=body, og_image=items[0]["thumb"], jsonld=jl))
+        write(path + "index.html", shell(rel=rel, title=title, desc=desc, canonical=URL + path, body=body, og_image=items[0]["thumb"], jsonld=jl, **alt_kw(alt)))
         urls.append((URL + path, "0.8"))
     for c in CAT_ORDER:
         h1, ttl, dsc, intro = CAT_SEO[c]
-        grid_page(f"c/{slugify(c)}/", h1, CAT_BLURB[c], bycat[c], ttl, dsc, [esc(c)], intro, pop=True)
+        calt = dict({"en": f"c/{slugify(c)}/"}, **{k: f"{k}/c/{m.CAT_SLUG[c]}/" for k, m in LC.items()}) if LC else None
+        grid_page(f"c/{slugify(c)}/", h1, CAT_BLURB[c], bycat[c], ttl, dsc, [esc(c)], intro, pop=True, alt=calt)
     # ---- long-tail landing pages /play/<slug>/ (refreshed by every nightly build)
     live_post = {p["slug"]: p for p in blog_live}
     for L in landing:
@@ -293,7 +353,9 @@ def main():
                    {"@type": "ListItem", "position": 2, "name": L["h1"], "item": canon}]}},
               {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
                   {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q, a_ in L["faq"]]}]
-        write(path + "index.html", shell(rel=rel, title=L["title"], desc=L["desc"], canonical=canon, body=body, og_image=items[0]["thumb"], jsonld=jl))
+        lalt = {k: f"{k}/play/{m.LANDING[L['slug']]['slug']}/" for k, m in LC.items() if L["slug"] in m.LANDING}
+        lalt = dict({"en": path}, **lalt) if lalt else None
+        write(path + "index.html", shell(rel=rel, title=L["title"], desc=L["desc"], canonical=canon, body=body, og_image=items[0]["thumb"], jsonld=jl, **alt_kw(lalt)))
         urls.append((canon, "0.8"))
     grid_page("new/", "New Games", "The newest games added to JoltJoy.", newest[:240], f"New Games - Latest Free Online Games | {BRAND}",
               "The newest free online games on JoltJoy. Fresh puzzle, racing, arcade and action games to play instantly in your browser.", ["New"])
@@ -360,16 +422,155 @@ def main():
                extra_head='<meta name="robots" content="noindex">')
     write("404.html", nf)
 
+    # ---- extra languages (es, pt): home, categories, landing pages, blog. Game pages stay English only.
+    for code in LC:
+        build_language(code, LC[code], dict(write=write, urls=urls, games=games, bycat=bycat, landing=landing, trending=trending,
+                                            week_new=week_new, newest=newest, N_TXT=N_TXT, blog_tr=blog_tr.get(code, {}),
+                                            en_live=blog_live, URL=URL))
+    for path_alt in ALT_PAGES:
+        absmap = {i18n.lang_info(c)["hreflang"]: URL + p_ for c, p_ in path_alt.items()}
+        absmap["x-default"] = URL + path_alt["en"]
+        for p_ in path_alt.values(): ALTS[URL + p_] = absmap
+
     today = datetime.date.today().isoformat()
-    write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-          "".join(f"<url><loc>{esc(x[0])}</loc><lastmod>{(x[2] if len(x) > 2 and x[2] else today)}</lastmod><priority>{x[1]}</priority></url>\n" for x in urls) + "</urlset>\n")
+    def alt_xml(loc):
+        return "".join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{esc(u)}"/>' for h, u in ALTS.get(loc, {}).items())
+    write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
+          + (' xmlns:xhtml="http://www.w3.org/1999/xhtml"' if ALTS else "") + '>\n' +
+          "".join(f"<url><loc>{esc(x[0])}</loc><lastmod>{(x[2] if len(x) > 2 and x[2] else today)}</lastmod><priority>{x[1]}</priority>{alt_xml(x[0])}</url>\n" for x in urls) + "</urlset>\n")
     write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: {BASE}search/\nSitemap: {URL}sitemap.xml\n")
     write(".nojekyll", "")
     stats = {"games": len(games), "per_provider": dict(Counter(g["provider"] for g in games)),
              "per_category": {c: len(bycat[c]) for c in CAT_ORDER}, "pages_in_sitemap": len(urls), "site_url": URL,
-             "blog_posts_live": len(blog_live), "landing_pages": {L["slug"]: len(L["items"]) for L in landing}}
+             "blog_posts_live": len(blog_live), "landing_pages": {L["slug"]: len(L["items"]) for L in landing},
+             "languages": {c: LANG_STATS.get(c, {}) for c in LC}}
     json.dump(stats, open(os.path.join(ROOT, "data", "build-stats.json"), "w"), indent=1)
     print(json.dumps(stats))
+
+# ---------------------------------------------------------------- extra languages
+SITE_URL = "https://ballsortjoy.github.io/arcade/"
+ALT_PAGES = []        # list of {code: site-relative path} for every page that exists in several languages
+LANG_STATS = {}
+
+def alt_kw(alt):
+    """shell() keyword for a translated page group; also remembers it for the sitemap. No-op when alt is None."""
+    if not alt: return {}
+    if alt not in ALT_PAGES: ALT_PAGES.append(alt)
+    return {"alt": alt}
+
+def build_language(code, C, ctx):
+    """Build /<code>/: home, 15 category pages, long-tail landing pages, blog index + translated posts.
+    Game cards link to the English game pages (game pages are not translated)."""
+    T = i18n.T[code]; info = i18n.LANGS[code]
+    write0, urls, URL = ctx["write"], ctx["urls"], ctx["URL"]
+    N_L = ctx["N_TXT"].replace(",", info["thousands"])
+    def write(path, text): write0(code + "/" + path, text.replace("%%N%%", N_L))
+    def loc(s): return s.replace("%%N%%", N_L)
+    bycat, landing = ctx["bycat"], ctx["landing"]
+    P = code + "/"
+    cname = lambda c: C.CAT_NAME[CAT_FOLD.get(c, c)] if CAT_FOLD.get(c, c) in C.CAT_NAME else c
+    home_alt = dict({"en": ""}, **{k: k + "/" for k in i18n.CONTENT})
+    def cat_alt(c): return dict({"en": f"c/{slugify(c)}/"}, **{k: f"{k}/c/{m.CAT_SLUG[c]}/" for k, m in i18n.CONTENT.items()})
+    def land_alt(s_): return dict({"en": f"play/{s_}/"}, **{k: f"{k}/play/{m.LANDING[s_]['slug']}/" for k, m in i18n.CONTENT.items() if s_ in m.LANDING})
+    def lshell(**kw):
+        h = shell(lang=code, **kw)
+        return h.replace(">Ad space<", f">{esc(T['ad'])}<")
+    def lrow(title, games, rr, more=None, rid=""):
+        m = f'<a class="more" href="{more}">{esc(T["see_all"])}</a>' if more else ""
+        return f'<section class="row"{rid}><div class="rh"><h2>{esc(title)}</h2>{m}</div><div class="strip">{"".join(card(g, rr) for g in games)}</div></section>'
+    live_land = [L for L in landing if L["slug"] in C.LANDING]
+    def lpopular(items, lr, title):
+        if not items: return ""
+        return (f'<section class="popular"><h2>{esc(title)}</h2><div class="tagcloud">' +
+                "".join(f'<a href="{lr}play/{C.LANDING[L["slug"]]["slug"]}/">{esc(C.LANDING[L["slug"]]["h1"])}</a>' for L in items) + '</div></section>')
+    def crumbs_ld(items):
+        return {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(items)]}
+    n_pages = 0
+
+    # ---- blog (translated posts) first: home shows the newest
+    tr = ctx["blog_tr"]                                 # english slug -> translated post meta (live)
+    live_tr = sorted(tr.values(), key=lambda p: p["dt"], reverse=True)
+    blog_meta = blog.build_lang(code=code, T=T, C=C, posts=live_tr, out_write=write, shell=lshell, URL=URL,
+                                games_list=ctx["games"], cat_order=CAT_ORDER, brand=BRAND, urls=urls, cname=cname,
+                                en_live={p["slug"] for p in ctx["en_live"]}, alt_kw=alt_kw, hreflang=info["hreflang"])
+    n_pages += len(live_tr) + 1
+
+    # ---- home
+    rr, lr = "../", ""
+    week_new = ctx["week_new"]
+    body = [f'<section class="hero"><h1>{esc(C.HOME_H1)}</h1><p>{esc(C.HOME_HERO)}</p></section>',
+            f'<div class="ad-slot ad-wide" data-slot="home-top">Ad space</div>',
+            f'<section class="row" id="recent" hidden><div class="rh"><h2>{esc(T["continue_playing"])}</h2></div><div class="strip" id="recent-strip"></div></section>',
+            lrow(T["trending"], ctx["trending"], rr, rid=' id="trending"'),
+            (lrow(T["new_week"], week_new, rr, more=rr + "new/", rid=' id="new-week"') if week_new else ""),
+            lrow(T["new_games"], [g for g in ctx["newest"] if g not in week_new][:24], rr, more=rr + "new/"),
+            f'<section class="cats"><h2>{esc(T["categories"])}</h2><div class="catgrid">' + "".join(
+                f'<a href="c/{C.CAT_SLUG[c]}/"><b>{esc(C.CAT_NAME[c])}</b><span>{esc(T["n_games"].format(n=len(bycat[c])))}</span></a>' for c in CAT_ORDER) + '</div></section>',
+            lpopular(live_land, lr, T["popular"])]
+    for i, c in enumerate(CAT_ORDER):
+        body.append(lrow(C.CAT_NAME[c], bycat[c][:16], rr, more=f"c/{C.CAT_SLUG[c]}/"))
+        if i == 4: body.append('<div class="ad-slot ad-wide" data-slot="home-mid">Ad space</div>')
+    body.append(blog.home_section_lang(blog_meta, T, CAT_ORDER))
+    faq_html = "".join(f"<h3>{esc(q)}</h3><p>{esc(a_)}</p>" for q, a_ in C.HOME_FAQ)
+    body.append(f'<section class="prose seo-text"><h2>{esc(C.HOME_INTRO_H2)}</h2><p>{esc(C.HOME_INTRO)}</p>'
+                f'<h2>{esc(T["faq"])}</h2>{faq_html}</section>')
+    canon = URL + P
+    write("index.html", lshell(rel=rr, title=C.HOME_TITLE, desc=C.HOME_DESC, canonical=canon, body="".join(body),
+                               og_image=ctx["trending"][0]["thumb"],
+                               jsonld=[{"@context": "https://schema.org", "@type": "WebSite", "name": BRAND, "url": canon, "inLanguage": info["hreflang"]},
+                                       {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": info["hreflang"], "mainEntity": [
+                                           {"@type": "Question", "name": loc(q), "acceptedAnswer": {"@type": "Answer", "text": loc(a_)}} for q, a_ in C.HOME_FAQ]}],
+                               **alt_kw(home_alt)))
+    urls.append((canon, "0.9")); n_pages += 1
+
+    # ---- categories
+    for c in CAT_ORDER:
+        h1, ttl, dsc, intro = C.CAT_SEO[c]
+        path = f"c/{C.CAT_SLUG[c]}/"; rr, lr = "../../../", "../../"; items = bycat[c]
+        canon = URL + P + path
+        body = (f'<nav class="crumbs"><a href="{lr}">{esc(T["home"])}</a> › {esc(C.CAT_NAME[c])}</nav>'
+                f'<section class="ghead"><h1>{esc(h1)}</h1><p>{esc(C.CAT_BLURB[c])} <span class="cnt">{esc(T["n_games"].format(n=len(items)))}</span></p></section>'
+                '<div class="ad-slot ad-wide" data-slot="grid-top">Ad space</div>'
+                f'<div class="grid">{"".join(card(g, rr) for g in items)}</div>'
+                f'<section class="prose seo-text"><h2>{esc(T["about_these"])}</h2><p>{esc(intro)}</p></section>'
+                + lpopular(live_land, lr, T["popular"]))
+        jl = {"@context": "https://schema.org", "@type": "CollectionPage", "name": loc(h1), "url": canon, "inLanguage": info["hreflang"],
+              "breadcrumb": crumbs_ld([(T["home"], URL + P), (loc(h1), canon)])}
+        write(path + "index.html", lshell(rel=rr, title=ttl, desc=dsc, canonical=canon, body=body, og_image=items[0]["thumb"], jsonld=jl, **alt_kw(cat_alt(c))))
+        urls.append((canon, "0.8")); n_pages += 1
+
+    # ---- long-tail landing pages
+    live_post = {p["translation_of"]: p for p in live_tr}
+    en_live_post = {p["slug"]: p for p in ctx["en_live"]}
+    for L in live_land:
+        X = C.LANDING[L["slug"]]
+        path, rr, lr, items = f"play/{X['slug']}/", "../../../", "../../", L["items"]
+        canon = URL + P + path
+        cats_html = " · ".join(f'<a href="{lr}c/{C.CAT_SLUG[c]}/">{esc(C.CAT_NAME[c])}</a>' for c in L["cats"] if c in CAT_ORDER)
+        posts_html = ""
+        plinks = []
+        for s_ in L["posts"]:
+            if s_ in live_post: plinks.append(f'<li><a href="{lr}blog/{live_post[s_]["slug"]}/">{esc(live_post[s_]["title"])}</a></li>')
+        if plinks: posts_html = f'<h2>{esc(T["guides"])}</h2><ul>' + "".join(plinks) + "</ul>"
+        faq_html = "".join(f"<h3>{esc(q)}</h3><p>{esc(a_)}</p>" for q, a_ in X["faq"])
+        others = [x for x in live_land if x["slug"] != L["slug"]]
+        body = (f'<nav class="crumbs"><a href="{lr}">{esc(T["home"])}</a> › {esc(X["h1"])}</nav>'
+                f'<section class="ghead"><h1>{esc(X["h1"])}</h1><p>{esc(X["blurb"])} {esc(T["free_nodl"])} <span class="cnt">{esc(T["n_games"].format(n=len(items)))}</span></p></section>'
+                '<div class="ad-slot ad-wide" data-slot="grid-top">Ad space</div>'
+                f'<div class="grid">{"".join(card(g, rr, lazy=i >= 8) for i, g in enumerate(items))}</div>'
+                f'<section class="prose seo-text"><h2>{esc(T["on_site"].format(label=X["label"]))}</h2><p>{esc(X["intro"])}</p>'
+                f'<p>{esc(T["more_explore"])} {cats_html}</p>{posts_html}'
+                f'<h2>{esc(T["faq"])}</h2>{faq_html}</section>'
+                + lpopular(others, lr, T["more_popular"]))
+        jl = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": X["h1"], "url": canon, "description": X["desc"], "inLanguage": info["hreflang"],
+               "mainEntity": {"@type": "ItemList", "numberOfItems": len(items), "itemListElement": [
+                   {"@type": "ListItem", "position": i + 1, "url": URL + f"g/{g['slug']}/", "name": g["title"]} for i, g in enumerate(items[:20])]},
+               "breadcrumb": crumbs_ld([(T["home"], URL + P), (X["h1"], canon)])},
+              {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": info["hreflang"], "mainEntity": [
+                  {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q, a_ in X["faq"]]}]
+        write(path + "index.html", lshell(rel=rr, title=X["title"], desc=X["desc"], canonical=canon, body=body, og_image=items[0]["thumb"], jsonld=jl, **alt_kw(land_alt(L["slug"]))))
+        urls.append((canon, "0.8")); n_pages += 1
+    LANG_STATS[code] = {"pages": n_pages, "landing": len(live_land), "blog_posts": len(live_tr)}
 
 def info_pages():
     p = lambda *xs: "".join(f"<p>{x}</p>" for x in xs)
