@@ -20,7 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "site")
 BRAND = "JoltJoy"
 TAGLINE = "Free online games, no download"
-EMAIL = "alijan300463@gmail.com"
+# All public contact links (contact, terms, DMCA, privacy, report links) use SUPPORT_EMAIL below; it is never written in plain text in the HTML.
 SUPPORT_EMAIL = "anaskhan123381@gmail.com"   # "Report a problem" inbox. Set it to the new support Gmail, e.g. "name@gmail.com". Empty = no report links are shown.
 YEAR = datetime.date.today().year
 
@@ -129,6 +129,15 @@ def email_code(addr):
     """The address is never written in plain text in the HTML: it is reversed and base64-encoded,
     and app.js rebuilds the mailto: link only when the visitor taps the link (keeps simple spam bots away)."""
     return base64.b64encode(addr[::-1].encode()).decode()
+
+def contact_link(subject):
+    """Contact/legal email link. The address is assembled by app.js on tap (data-rm), and the visible
+    no-JS text is the spelled-out form 'name [at] gmail [dot] com', so the plain address is never in the HTML."""
+    if not SUPPORT_EMAIL: return "our contact page"
+    u, _, d = SUPPORT_EMAIL.partition("@")
+    shown = esc(u) + " [at] " + " [dot] ".join(esc(x) for x in d.split("."))
+    return (f'<a href="#contact" rel="nofollow" data-rm="{email_code(SUPPORT_EMAIL)}" '
+            f'data-rs="{esc(subject)}" data-rb="">{shown}</a>')
 
 def report_attrs(title, url, lang="en"):
     T = REPORT_EN if lang == "en" else i18n.T[lang]
@@ -611,7 +620,7 @@ def info_pages():
             "We sort the games into categories, write clear page titles, add search and tags, and remove games that are not suitable (for example horror, gore, gambling or unlicensed copies of famous brands).",
             f'Something wrong with a game, or a suggestion? Write to us on the <a href="../contact/">contact page</a>.')),
         "contact": ("Contact", "Contact the JoltJoy team.", p(
-            f'Email: <a href="mailto:{EMAIL}">{EMAIL}</a>',
+            f'Email: {contact_link("JoltJoy contact")}',
             *([f'<b>Report a problem</b> (a game not loading, a broken page, anything wrong): <a {report_attrs("Contact", SITE_URL + "contact/")}>email our support team</a>. Please attach a screenshot and tell us your phone or computer and browser, plus the game name or page link. We will fix it as soon as we can.'] if SUPPORT_EMAIL else []),
             "We usually reply within a few days." if SUPPORT_EMAIL else "Please tell us the game name or page link if you are reporting a problem. We usually reply within a few days.",
             'Copyright owners: please see our <a href="../dmca/">DMCA / content removal</a> page for the fastest way to have a game removed.')),
@@ -624,16 +633,16 @@ def info_pages():
             "<b>Third-party services.</b> Games, ads and links are run by other companies under their own terms and privacy policies. We are not responsible for them.",
             "<b>No warranty.</b> The site is provided “as is”. To the extent the law allows, we are not liable for any loss arising from use of the site or the games.",
             "<b>Changes.</b> We may update these terms; the new version applies once posted here.",
-            f'Questions: <a href="mailto:{EMAIL}">{EMAIL}</a>.')),
+            f'Questions: {contact_link("JoltJoy terms question")}.')),
         "dmca": ("DMCA / Content Removal", "How copyright owners can ask JoltJoy to remove a game.", p(
             "We respect copyright. Games on JoltJoy are embedded from licensed distribution networks, but if you believe a game infringes your rights, we will remove it quickly.",
-            f'Send an email to <a href="mailto:{EMAIL}">{EMAIL}</a> with: (1) the page link(s) on JoltJoy, (2) what work you own and proof of ownership, (3) your name and contact details, and (4) a statement that you believe in good faith the use is not authorised and that your notice is accurate.',
+            f'Send an email to {contact_link("JoltJoy DMCA / content removal notice")} with: (1) the page link(s) on JoltJoy, (2) what work you own and proof of ownership, (3) your name and contact details, and (4) a statement that you believe in good faith the use is not authorised and that your notice is accurate.',
             "We normally remove the reported game within 3 working days and will also notify the distributor. If a game was removed by mistake, the developer can reply with a counter-notice.")),
     }
 
 def privacy_html():
     s = [
-        ("Who we are", f"JoltJoy (“we”) runs this free games website. Contact: <a href=\"mailto:{EMAIL}\">{EMAIL}</a>."),
+        ("Who we are", f"JoltJoy (“we”) runs this free games website. Contact: {contact_link('JoltJoy privacy question')}."),
         ("What we collect", "We do not ask you to create an account and we do not collect your name, email or phone number unless you email us. Our site saves a few small settings in your own browser (local storage): light/dark mode and your recently played games. These never leave your device."),
         ("Third-party game providers", "Each game is loaded from its distributor (GameMonetize or GameDistribution) inside a frame. When you press Play, your browser connects directly to that provider, which may use cookies or similar technology, collect device and usage data, and show ads before or during the game, under its own privacy policy. Please read the GameMonetize and GameDistribution privacy policies for details."),
         ("Advertising", "We may show ads on our own pages through third-party ad networks (for example Google AdSense or similar). These networks may use cookies to show ads based on your visits to this and other websites. Google's use of advertising cookies lets it and its partners serve ads based on your visits. You can opt out of personalised advertising at Google Ads Settings (adssettings.google.com) or at www.aboutads.info. In the EEA/UK a consent message will ask for your choice before personalised ads are used."),
