@@ -58271,5 +58271,62 @@
 "added_order": 2130,
 "date_added": "2026-12-12",
 "added_by": "auto"
+},
+{
+"provider": "gamedistribution",
+"pid": "0af6578e563f41098d2f6ed74b9147d5",
+"title": "Saws Deungon Escapes",
+"description": "Test your reflexes and master treacherous rooms in Saw Hit, a challenging trap-based platformer built for action lovers! Navigate through unpredictable hazards, outsmart deadly traps, and reach the exit door to conquer every level. Can you survive the Saws without losing your cool?",
+"instructions": "Mouse drag for movement on destop use touchscreen joysticks for touchscreens device",
+"url": "https://html5.gamedistribution.com/0af6578e563f41098d2f6ed74b9147d5/",
+"thumb": "https://img.gamedistribution.com/0af6578e563f41098d2f6ed74b9147d5-512x384.jpg",
+"category_raw": "Puzzle",
+"tags": [
+"candy",
+"car",
+"colorful",
+"arcade",
+"Kids Friendly",
+"No Blood"
+],
+"tags_raw": "candy, car, colorful, arcade, Kids Friendly, No Blood",
+"width": 800,
+"height": 600,
+"mobile": false,
+"slug": "saws-deungon-escapes",
+"category": "Puzzle",
+"rank": -13,
+"added_order": 2131,
+"date_added": "2026-12-13",
+"added_by": "auto"
+},
+{
+"provider": "gamedistribution",
+"pid": "c7f92c0415cf4cd9b8ae547ab39c74d5",
+"title": "Snow Rescue",
+"description": "You're on the mountain rescue patrol, with a Saint Bernard pup in your backpack. Snowboard down, grab the skiers stuck in the snow and tow them on your rope to the Rescue Lodge. Jump logs, grind rails, duck under fallen trees and flip off kickers. Every few levels the avalanche breaks loose and races you to the bottom: ride clean and you stay ahead. Four mountains, up to three stars a level, boards and outfits to buy, pups to unlock, and a new Daily Run every day.",
+"instructions": "Desktop: A / D or left and right arrows to steer, Space to jump (press again in the air to flip), left / right in the air to spin, S or down arrow to duck under fallen trees, P to pause. Mobile and tablet: the two arrow buttons steer, JUMP jumps (tap again in the air to flip) and DUCK ducks. Pick up the skiers on the way and reach the Rescue Lodge with them.",
+"url": "https://html5.gamedistribution.com/c7f92c0415cf4cd9b8ae547ab39c74d5/",
+"thumb": "https://img.gamedistribution.com/c7f92c0415cf4cd9b8ae547ab39c74d5-512x384.jpg",
+"category_raw": "Sports",
+"tags": [
+"dog",
+"snow",
+"winter",
+"3d",
+"snowboard",
+"Kids Friendly",
+"No Blood"
+],
+"tags_raw": "dog, snow, winter, 3d, snowboard, Kids Friendly, No Blood",
+"width": 1280,
+"height": 720,
+"mobile": false,
+"slug": "snow-rescue",
+"category": "Sports",
+"rank": -14,
+"added_order": 2132,
+"date_added": "2026-12-13",
+"added_by": "auto"
 }
 ]

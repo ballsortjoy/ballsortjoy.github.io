@@ -106,3 +106,4 @@ main{padding:10px 12px 24px}.strip{grid-auto-columns:minmax(132px,40vw)}.grid{gr
 #gt-el{display:none}
 @media (max-width:600px){.langs{margin-left:auto}.langs~#theme{margin-left:0}.langs a{padding:6px 7px}.trmenu{right:12px}}
 .foot nav a.report{color:var(--tx);font-weight:600;text-decoration:underline;text-decoration-color:var(--ac);text-underline-offset:3px}.report-game{margin:6px 2px 10px;font-size:13px;text-align:right}.report-game a{color:var(--mu);text-decoration:underline}.report-game a:hover{color:var(--ac)}
+.gdetails{margin:4px 0 10px;padding-left:18px;color:var(--tx);font-size:14px;line-height:1.6}.gdetails a{color:var(--ac)}

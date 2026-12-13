@@ -1,18 +1,18 @@
 {
- "games": 2131,
+ "games": 2133,
  "per_provider": {
-  "gamedistribution": 1012,
+  "gamedistribution": 1014,
   "gamemonetize": 1119
  },
  "per_category": {
-  "Puzzle": 562,
+  "Puzzle": 563,
   "Casual": 330,
   "Arcade": 205,
   "Racing": 193,
   "Adventure": 181,
   "Shooting": 166,
   "Action": 129,
-  "Sports": 91,
+  "Sports": 92,
   "Girls & Dress Up": 63,
   "Multiplayer": 55,
   "Board & Cards": 48,
@@ -21,7 +21,7 @@
   "Strategy": 16,
   "Cooking": 16
  },
- "pages_in_sitemap": 2234,
+ "pages_in_sitemap": 2236,
  "site_url": "https://ballsortjoy.github.io/arcade/",
  "blog_posts_live": 3,
  "landing_pages": {
