@@ -1,0 +1,3 @@
+# Test build: not for search engines (crawlers only read the root robots.txt; pages carry noindex,nofollow).
+User-agent: *
+Disallow: /
