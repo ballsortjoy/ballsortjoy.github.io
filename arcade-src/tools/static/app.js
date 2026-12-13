@@ -83,12 +83,15 @@
   // ---- game page
   var player = $("player");
   if (player) {
+    // game frames are never machine-translated; remember the real title before any page translation
+    player.classList.add("notranslate"); player.setAttribute("translate", "no");
+    var h1el = document.querySelector(".pbar h1"), gameTitle = h1el ? h1el.textContent : document.title;
     var btn = $("playbtn");
     var start = function () {
       if (player.querySelector("iframe")) return;
       var f = document.createElement("iframe");
       f.src = player.getAttribute("data-src");
-      f.title = document.querySelector(".pbar h1").textContent;
+      f.title = gameTitle;
       f.allow = "autoplay; fullscreen; gamepad; gyroscope; accelerometer";
       f.setAttribute("allowfullscreen", "");
       f.setAttribute("scrolling", "no");
@@ -107,6 +110,104 @@
       if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
       else if (rq) rq.call(el);
     });
+  }
+
+
+  // ---- Translate button: any language, machine translation by Google, loaded ONLY after the visitor asks.
+  // 1) Google Translate website element (translates this page in place; choice kept in the googtrans cookie).
+  // 2) If it does not load within a few seconds (blocked, legacy service gone), a link opens the page through
+  //    translate.google.com instead. No new URLs on this site are created either way.
+  var trb = $("tr");
+  if (trb) {
+    var SRC = (document.documentElement.lang || "en").split("-")[0];
+    var TRL = [["af","Afrikaans"],["sq","Shqip"],["ar","العربية"],["bn","বাংলা"],["bg","Български"],["ca","Català"],["zh-CN","中文(简体)"],["zh-TW","中文(繁體)"],
+      ["hr","Hrvatski"],["cs","Čeština"],["da","Dansk"],["nl","Nederlands"],["en","English"],["et","Eesti"],["fil","Filipino"],["fi","Suomi"],["fr","Français"],
+      ["de","Deutsch"],["el","Ελληνικά"],["gu","ગુજરાતી"],["ha","Hausa"],["he","עברית"],["hi","हिन्दी"],["hu","Magyar"],["id","Bahasa Indonesia"],["it","Italiano"],
+      ["ja","日本語"],["kn","ಕನ್ನಡ"],["kk","Қазақ"],["ko","한국어"],["lv","Latviešu"],["lt","Lietuvių"],["ms","Bahasa Melayu"],["ml","മലയാളം"],["mr","मराठी"],
+      ["ne","नेपाली"],["no","Norsk"],["fa","فارسی"],["pl","Polski"],["pt","Português"],["pa","ਪੰਜਾਬੀ"],["ro","Română"],["ru","Русский"],["sr","Српски"],
+      ["sk","Slovenčina"],["sl","Slovenščina"],["es","Español"],["sw","Kiswahili"],["sv","Svenska"],["ta","தமிழ்"],["te","తెలుగు"],["th","ไทย"],["tr","Türkçe"],
+      ["uk","Українська"],["ur","اردو"],["uz","Oʻzbek"],["vi","Tiếng Việt"],["yo","Yorùbá"],["zu","isiZulu"]];
+    var menu = null, gtState = 0; // 0 not loaded, 1 loading, 2 ready, 3 failed
+    var d = trb.dataset;
+    function gtCookie() { var m = document.cookie.match(/(?:^|;\s*)googtrans=([^;]+)/); return m ? decodeURIComponent(m[1]) : ""; }
+    function setCookie(v) {
+      var host = location.hostname, exp = v ? "" : ";expires=Thu, 01 Jan 1970 00:00:00 GMT";
+      document.cookie = "googtrans=" + v + ";path=/" + exp;
+      if (host.indexOf(".") > 0) document.cookie = "googtrans=" + v + ";path=/;domain=" + host + exp;
+    }
+    function proxyURL(tl) { return "https://translate.google.com/translate?sl=" + SRC + "&tl=" + encodeURIComponent(tl) + "&u=" + encodeURIComponent(location.href); }
+    function translated() { var c = document.documentElement.className; return /translated-(ltr|rtl)/.test(c); }
+    function loadGT(tl, onFail) {
+      if (gtState !== 0) return;
+      var done = false, fail = function () { if (done) return; done = true; if (onFail) onFail(); };
+      gtState = 1;
+      var box = document.createElement("div"); box.id = "gt-el"; box.hidden = true; document.body.appendChild(box);
+      window.jjGTInit = function () {
+        try { new google.translate.TranslateElement({ pageLanguage: SRC, autoDisplay: false }, "gt-el"); gtState = 2; }
+        catch (e) { gtState = 3; fail(); }
+      };
+      var s = document.createElement("script");
+      s.src = "https://translate.google.com/translate_a/element.js?cb=jjGTInit"; s.async = true;
+      s.onerror = function () { gtState = 3; fail(); };
+      document.head.appendChild(s);
+      setTimeout(function () { if (gtState !== 2 || (tl && !translated())) { if (gtState !== 2) gtState = 3; fail(); } }, 6000);
+    }
+    function closeMenu() { if (menu) { menu.hidden = true; trb.setAttribute("aria-expanded", "false"); } }
+    function pick(tl, label) {
+      var status = menu.querySelector(".tr-status");
+      if (tl === SRC) { setCookie(""); location.reload(); return; }
+      setCookie("/" + SRC + "/" + tl);
+      status.innerHTML = esc(d.trWait || "…");
+      var failed = function () {
+        if (translated()) { status.innerHTML = ""; closeMenu(); return; }
+        setCookie("");
+        status.innerHTML = '<a class="tr-open" href="' + esc(proxyURL(tl)) + '" target="_blank" rel="noopener nofollow">' + esc((d.trOpen || "Open translated page") + " (" + label + ")") + "</a>";
+      };
+      if (gtState === 2) {
+        var sel = document.querySelector("select.goog-te-combo");
+        if (sel) { sel.value = tl; sel.dispatchEvent(new Event("change")); }
+        setTimeout(function () { if (translated()) { status.innerHTML = ""; closeMenu(); } else failed(); }, 4000);
+      } else if (gtState === 3) failed();
+      else loadGT(tl, failed);
+      if (gtState !== 3) {
+        var t0 = Date.now(), iv = setInterval(function () {
+          if (translated()) { clearInterval(iv); status.innerHTML = ""; closeMenu(); }
+          else if (Date.now() - t0 > 7000) clearInterval(iv);
+        }, 300);
+      }
+    }
+    function buildMenu() {
+      menu = document.createElement("div");
+      menu.hidden = true;
+      menu.className = "trmenu notranslate"; menu.setAttribute("translate", "no"); menu.setAttribute("role", "dialog");
+      menu.setAttribute("aria-label", d.trTitle || "Translate");
+      var cur = (gtCookie().split("/")[2] || "");
+      var list = TRL.filter(function (x) { return x[0] !== SRC; }).map(function (x) {
+        return '<button type="button" data-tl="' + x[0] + '"' + (x[0] === cur ? ' class="on"' : "") + ">" + esc(x[1]) + "</button>";
+      }).join("");
+      menu.innerHTML = '<div class="tr-head"><b>' + esc(d.trTitle || "Translate") + '</b><button type="button" class="tr-x" aria-label="Close">&times;</button></div>' +
+        '<p class="tr-note">' + esc(d.trNote || "") + "</p>" +
+        (cur ? '<button type="button" class="tr-orig" data-tl="' + SRC + '">' + esc(d.trOrig || "Original") + "</button>" : "") +
+        '<div class="tr-status" aria-live="polite"></div><div class="tr-list">' + list + "</div>";
+      trb.parentNode.appendChild(menu);
+      menu.addEventListener("click", function (e) {
+        var b = e.target.closest("button");
+        if (!b) return;
+        if (b.classList.contains("tr-x")) { closeMenu(); return; }
+        if (b.dataset.tl) pick(b.dataset.tl, b.textContent);
+      });
+    }
+    trb.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (!menu) buildMenu();
+      menu.hidden = !menu.hidden;
+      trb.setAttribute("aria-expanded", menu.hidden ? "false" : "true");
+    });
+    document.addEventListener("click", function (e) { if (menu && !menu.hidden && !e.target.closest(".trmenu") && e.target !== trb) closeMenu(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
+    // a visitor who already chose a language keeps it on the next page (only then is Google's script loaded)
+    var c0 = gtCookie().split("/")[2];
+    if (c0 && c0 !== SRC) loadGT(null, function () { setCookie(""); });
   }
 
   // ---- home: continue playing
