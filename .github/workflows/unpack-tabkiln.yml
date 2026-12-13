@@ -1,0 +1,53 @@
+name: Unpack Tabkiln test site
+
+# Only reacts to files in tabkiln-upload/. Only ever writes tabkiln/ and removes tabkiln-upload/.
+on:
+  push:
+    paths:
+      - 'tabkiln-upload/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: unpack-tabkiln
+  cancel-in-progress: false
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check all parts arrived, verify, unpack into tabkiln/
+        id: unpack
+        run: |
+          set -euo pipefail
+          U=tabkiln-upload
+          if [ ! -f "$U/SHA256SUMS.txt" ]; then echo "No SHA256SUMS.txt yet - waiting."; echo "ready=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          missing=0
+          while read -r sum name; do [ -f "$U/$name" ] || { echo "missing $name"; missing=1; }; done < "$U/SHA256SUMS.txt"
+          if [ "$missing" = 1 ]; then echo "Not all parts uploaded yet - waiting."; echo "ready=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          (cd "$U" && sha256sum -c SHA256SUMS.txt)
+          cat $(ls "$U"/tabkiln.zip.part* | sort) > /tmp/tabkiln.zip
+          rm -rf /tmp/tk && mkdir /tmp/tk && unzip -q /tmp/tabkiln.zip -d /tmp/tk
+          test -f /tmp/tk/index.html
+          test -f /tmp/tk/models/isnet-general-w8.onnx
+          echo "files in zip: $(find /tmp/tk -type f | wc -l)"
+          rm -rf tabkiln && mv /tmp/tk tabkiln
+          git rm -r -q "$U"
+          echo "ready=yes" >> "$GITHUB_OUTPUT"
+      - name: Commit (tabkiln/ and tabkiln-upload/ only)
+        if: steps.unpack.outputs.ready == 'yes'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- tabkiln   # tabkiln-upload/ deletion is already staged by git rm
+          git commit -q -m "Publish Tabkiln test site" || echo "nothing to commit"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+      - name: Ask Pages to rebuild (backup)
+        if: steps.unpack.outputs.ready == 'yes'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || true
