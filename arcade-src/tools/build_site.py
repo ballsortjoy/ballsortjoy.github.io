@@ -428,6 +428,14 @@ def main():
         instr = f'<h2>How to play</h2><p>{esc(g["instructions"])}</p>' if g.get("instructions") else ""
         dev = "Works on mobile and desktop" if g.get("mobile") else "Best on desktop (may not work on all phones)"
         canon = URL + f"g/{g['slug']}/"
+        multi = g["cat"] == "Multiplayer" or any(k in " ".join(g["tags"]).lower() for k in ("2 player", "two player", "multiplayer"))
+        details = ('<h2>Game details</h2><ul class="gdetails">'
+                   f'<li><b>Category:</b> <a href="{rel}c/{g["cslug"]}/">{esc(g["cat"])}</a></li>'
+                   f'<li><b>Players:</b> {"1 or 2+ (multiplayer)" if multi else "1 player"}</li>'
+                   f'<li><b>Plays on:</b> {"Phone, tablet and computer" if g.get("mobile") else "Computer (keyboard/mouse recommended)"}</li>'
+                   '<li><b>Price:</b> Free, no download, no sign-up</li>'
+                   + (f'<li><b>Added to {BRAND}:</b> {esc(g["date_added"])}</li>' if g.get("date_added") else "")
+                   + '</ul>')
         body = f"""<nav class="crumbs"><a href="{rel}">Home</a> › <a href="{rel}c/{g['cslug']}/">{esc(g['cat'])}</a> › {esc(g['title'])}</nav>
 <div class="gwrap"><div class="gmain">
 <div class="player" id="player" style="--r:{ratio*100:.2f}%" data-src="{esc(g['url'])}">
@@ -435,14 +443,18 @@ def main():
 <div class="pbar"><h1>{esc(g['title'])}</h1><button class="btn" id="fs" title="Fullscreen">⛶ Fullscreen</button></div>
 {report_game_link(g['title'], canon)}<div class="ad-slot ad-wide" data-slot="game-below-player">Ad space</div>
 <section class="info"><p class="meta"><a href="{rel}c/{g['cslug']}/">{esc(g['cat'])}</a> · {dev} · Provided by {PROVIDER_NAME[g['provider']]}</p>
-<h2>About {esc(g['title'])}</h2><p>{esc(g['description'])}</p>{instr}<div class="tags">{tags}</div></section>
+<h2>About {esc(g['title'])}</h2><p>{esc(g['description'])}</p>{instr}{details}<div class="tags">{tags}</div></section>
 </div><aside class="gside"><div class="ad-slot ad-box" data-slot="game-sidebar">Ad space</div><h2>More {esc(g['cat'])} games</h2><div class="minigrid">{''.join(card(x, rel) for x in related)}</div></aside></div>"""
         jl = {"@context": "https://schema.org", "@type": "VideoGame", "name": g["title"], "url": canon,
               "description": cut(g["description"], 300), "image": g["thumb"], "genre": g["cat"],
               "gamePlatform": ["Web browser", "Mobile web"] if g.get("mobile") else ["Web browser"],
-              "applicationCategory": "Game", "operatingSystem": "Any", "playMode": "SinglePlayer",
+              "applicationCategory": "Game", "operatingSystem": "Any", "playMode": "MultiPlayer" if multi else "SinglePlayer",
               "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}
         if g.get("instructions"): jl["gameTip"] = cut(g["instructions"], 200)
+        jl = [jl, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": URL},
+            {"@type": "ListItem", "position": 2, "name": g["cat"], "item": URL + f"c/{g['cslug']}/"},
+            {"@type": "ListItem", "position": 3, "name": g["title"], "item": canon}]}]
         write(f"g/{g['slug']}/index.html", shell(rel=rel, title=game_title(g),
               desc=game_desc(g), canonical=canon, body=body,
               og_image=g["thumb"], jsonld=jl, body_class="page-game"))
@@ -451,7 +463,7 @@ def main():
     # ---- static info pages
     pages = info_pages()
     for slug, (h1, desc, content) in pages.items():
-        write(f"{slug}/index.html", shell(rel="../", title=f"{h1} | {BRAND}", desc=desc, canonical=URL + slug + "/",
+        write(f"{slug}/index.html", shell(rel="../", title=(f"{h1} - Free Online Games, No Download" if BRAND in h1 else f"{h1} | {BRAND}"), desc=desc, canonical=URL + slug + "/",
                                           body=f'<nav class="crumbs"><a href="../">Home</a> › {esc(h1)}</nav><article class="prose"><h1>{esc(h1)}</h1>{content}</article>'))
         urls.append((URL + slug + "/", "0.3"))
 
@@ -477,6 +489,8 @@ def main():
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
           + (' xmlns:xhtml="http://www.w3.org/1999/xhtml"' if ALTS else "") + '>\n' +
           "".join(f"<url><loc>{esc(x[0])}</loc><lastmod>{(x[2] if len(x) > 2 and x[2] else today)}</lastmod><priority>{x[1]}</priority>{alt_xml(x[0])}</url>\n" for x in urls) + "</urlset>\n")
+    write("sitemap_index.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+          f'<sitemap><loc>{URL}sitemap.xml</loc><lastmod>{datetime.date.today().isoformat()}</lastmod></sitemap></sitemapindex>\n')
     write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: {BASE}search/\nSitemap: {URL}sitemap.xml\n")
     write(".nojekyll", "")
     stats = {"games": len(games), "per_provider": dict(Counter(g["provider"] for g in games)),
@@ -614,18 +628,20 @@ def build_language(code, C, ctx):
 def info_pages():
     p = lambda *xs: "".join(f"<p>{x}</p>" for x in xs)
     return {
-        "about": ("About JoltJoy", "About JoltJoy, a free online games website.", p(
+        "about": ("About JoltJoy", "About JoltJoy: who runs this free online games site, how we pick and safety-check every game, and how to reach us with a problem or idea.", p(
             "JoltJoy is a free website where you can play %%N%% HTML5 games right in your browser, on a phone, tablet or computer. There is nothing to download and no account to create.",
             "We do not make these games. Each game is made by an independent developer and supplied through a game-distribution network (GameMonetize or GameDistribution). The game runs from the distributor's own servers inside a frame on our page, and may show its own short ads - that is how the developers get paid and how the games stay free.",
             "We sort the games into categories, write clear page titles, add search and tags, and remove games that are not suitable (for example horror, gore, gambling or unlicensed copies of famous brands).",
+            "<b>How games are chosen.</b> New games are added a few at a time from the distributors' public catalogues. Each one passes an automatic filter for unsafe words and copied brand names, and anything reported to us is checked by hand and removed if it breaks, misleads or is unsuitable.",
+            '<b>Guides.</b> Our <a href="../blog/">blog</a> has hand-written guides and game lists (for example tips for match 3, 2048 or solitaire) written by the JoltJoy team.',
             f'Something wrong with a game, or a suggestion? Write to us on the <a href="../contact/">contact page</a>.')),
-        "contact": ("Contact", "Contact the JoltJoy team.", p(
+        "contact": ("Contact", "Contact the JoltJoy team: report a game that will not load, a broken page or a copyright issue. Send a screenshot and we will fix it fast.", p(
             f'Email: {contact_link("JoltJoy contact")}',
             *([f'<b>Report a problem</b> (a game not loading, a broken page, anything wrong): <a {report_attrs("Contact", SITE_URL + "contact/")}>email our support team</a>. Please attach a screenshot and tell us your phone or computer and browser, plus the game name or page link. We will fix it as soon as we can.'] if SUPPORT_EMAIL else []),
             "We usually reply within a few days." if SUPPORT_EMAIL else "Please tell us the game name or page link if you are reporting a problem. We usually reply within a few days.",
             'Copyright owners: please see our <a href="../dmca/">DMCA / content removal</a> page for the fastest way to have a game removed.')),
         "privacy": ("Privacy Policy", "How JoltJoy uses cookies and data, including third-party game providers and ad networks.", privacy_html()),
-        "terms": ("Terms of Use", "Terms for using the JoltJoy games website.", p(
+        "terms": ("Terms of Use", "Terms of use for JoltJoy, the free online games website: games and content, allowed use, children, third-party services and changes.", p(
             "By using JoltJoy you agree to these terms. If you do not agree, please do not use the site.",
             "<b>Games and content.</b> The games are owned by their developers and provided by third-party distributors. We do not guarantee that any game is available, error-free or suitable for every user. Game names, artwork and trademarks belong to their owners.",
             "<b>Allowed use.</b> Use the site for personal entertainment. Do not try to break, overload or copy the site, scrape it in bulk, or interfere with ads (including clicking ads you are not interested in or using bots).",

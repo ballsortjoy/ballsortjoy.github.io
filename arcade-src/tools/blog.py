@@ -171,12 +171,13 @@ def build(*, root, out_write, shell, URL, games_list, cat_order, brand, urls, al
                    f'<div class="post-body prose">{toc_html}{body_html}'
                    f'<p class="post-end">{cat_link + " · " if cat_link else ""}<a href="{rel}blog/">All blog posts</a> · <a href="{rel}">All games</a></p></div>'
                    f'</article>{more}')
+        first_pick = next((games[s] for s in re.findall(r"\{\{pick:([a-z0-9-]+)\}\}", p["body"]) if s in games), None)
         jl = [{"@context": "https://schema.org", "@type": "BlogPosting", "headline": p["title"], "description": p["description"],
                "datePublished": p["dt"].isoformat().replace("+00:00", "Z"), "dateModified": p["dt"].isoformat().replace("+00:00", "Z"),
                "author": {"@type": "Organization", "name": f"{brand} team", "url": URL},
                "publisher": {"@type": "Organization", "name": brand, "url": URL},
                "mainEntityOfPage": {"@type": "WebPage", "@id": canon}, "url": canon, "wordCount": wc,
-               "inLanguage": "en"},
+               "inLanguage": "en", **({"image": first_pick["thumb"]} if first_pick else {})},
               {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
                   {"@type": "ListItem", "position": 1, "name": "Home", "item": URL},
                   {"@type": "ListItem", "position": 2, "name": "Blog", "item": URL + "blog/"},
