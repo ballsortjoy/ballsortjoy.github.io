@@ -1,7 +1,7 @@
 {
  "version": 1,
  "app": "Hinakari",
- "updated": "2026-12-08",
+ "updated": "2026-12-15",
  "designs": [
   {
    "id": "n20261208-01",
@@ -92,6 +92,96 @@
    "base": "hand",
    "date": "2026-12-08",
    "svg": "designs/n20261208-10.svg"
+  },
+  {
+   "id": "n20261215-01",
+   "name": "Champa Mandala",
+   "category": "mandala",
+   "level": "simple",
+   "base": "hand",
+   "date": "2026-12-15",
+   "svg": "designs/n20261215-01.svg"
+  },
+  {
+   "id": "n20261215-02",
+   "name": "Sandal Bel",
+   "category": "arabic",
+   "level": "simple",
+   "base": "hand",
+   "date": "2026-12-15",
+   "svg": "designs/n20261215-02.svg"
+  },
+  {
+   "id": "n20261215-03",
+   "name": "Noor Jharokha",
+   "category": "dulhan",
+   "level": "bridal",
+   "base": "hand",
+   "date": "2026-12-15",
+   "svg": "designs/n20261215-03.svg"
+  },
+  {
+   "id": "n20261215-04",
+   "name": "Heer Jharokha",
+   "category": "dulhan",
+   "level": "bridal",
+   "base": "hand",
+   "date": "2026-12-15",
+   "svg": "designs/n20261215-04.svg"
+  },
+  {
+   "id": "n20261215-05",
+   "name": "Champa Zellige",
+   "category": "moroccan",
+   "level": "bridal",
+   "base": "hand",
+   "date": "2026-12-15",
+   "svg": "designs/n20261215-05.svg"
+  },
+  {
+   "id": "n20261215-06",
+   "name": "Kashish Finger Bel",
+   "category": "finger",
+   "level": "simple",
+   "base": "hand",
+   "date": "2026-12-15",
+   "svg": "designs/n20261215-06.svg"
+  },
+  {
+   "id": "n20261215-07",
+   "name": "Bahaar Finger Bel",
+   "category": "finger",
+   "level": "bridal",
+   "base": "hand",
+   "date": "2026-12-15",
+   "svg": "designs/n20261215-07.svg"
+  },
+  {
+   "id": "n20261215-08",
+   "name": "Fiza Payal",
+   "category": "feet",
+   "level": "simple",
+   "base": "foot",
+   "date": "2026-12-15",
+   "svg": "designs/n20261215-08.svg"
+  },
+  {
+   "id": "n20261215-09",
+   "name": "Sitara Payal",
+   "category": "feet",
+   "level": "bridal",
+   "base": "foot",
+   "date": "2026-12-15",
+   "svg": "designs/n20261215-09.svg"
+  },
+  {
+   "id": "n20261215-10",
+   "name": "Sitara Little Bloom",
+   "category": "kids",
+   "level": "simple",
+   "base": "hand",
+   "date": "2026-12-15",
+   "svg": "designs/n20261215-10.svg"
   }
  ]
 }
