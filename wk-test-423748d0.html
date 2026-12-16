@@ -972,6 +972,16 @@ html:lang(ur) .tile-name { line-height: 2.05; padding-top: 4px; }
 html:lang(ur) .tile-name small { margin-top: 2px; }
 html:is(:lang(ar), :lang(fa), :lang(ps)) .tile-name { line-height: 1.6; }
 
+/* ================= lite mode (weak phones, set by art.js) =================
+   Same art and the same steps, but looping decoration plays once and the
+   costly drop-shadow / blur filters are skipped. */
+html.wk-lite *, html.wk-lite *::before, html.wk-lite *::after {
+  animation-iteration-count: 1 !important;
+  filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
 </style>
 <script>
 /*
@@ -982,6 +992,21 @@ html:is(:lang(ar), :lang(fa), :lang(ps)) .tile-name { line-height: 1.6; }
  */
 (function (root) {
   'use strict';
+
+  // Lite mode for weak devices: same pictures, fewer moving parts.
+  // On when the Android app asks for it (low-RAM phone), when the browser
+  // reports 2 GB of memory or less, or with ?lite=1 for testing.
+  (function () {
+    var lite = root.WISHKILN_LITE === true;
+    try {
+      if (/[?&]lite=1\b/.test(root.location.search)) lite = true;
+      if (navigator.deviceMemory && navigator.deviceMemory <= 2) lite = true;
+    } catch (e) { /* ignore */ }
+    root.WISHKILN_LITE_ON = lite;
+    if (lite && root.document && root.document.documentElement) {
+      root.document.documentElement.classList.add('wk-lite');
+    }
+  })();
 
   function svg(viewBox, body, extra) {
     return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='" + viewBox + "'" + (extra || '') + '>' + body + '</svg>';
@@ -5389,7 +5414,8 @@ var qrcode = function() {
     mystery: ['#ffe08a', '#ffffff', '#c4b5fd', '#ff9fd0', '#8fe6ff']
   };
 
-  var lowEnd = (navigator.hardwareConcurrency || 4) <= 4 || global.innerWidth < 500;
+  var lite = global.WISHKILN_LITE_ON === true;
+  var lowEnd = lite || (navigator.hardwareConcurrency || 4) <= 4 || global.innerWidth < 500;
 
   // ---------------------------------------------------------------- shapes
 
@@ -5421,7 +5447,7 @@ var qrcode = function() {
   function setup(c) {
     canvas = c;
     ctx = canvas.getContext('2d');
-    dpr = Math.min(global.devicePixelRatio || 1, lowEnd ? 1.25 : 1.5);
+    dpr = lite ? 1 : Math.min(global.devicePixelRatio || 1, lowEnd ? 1.25 : 1.5);
     W = global.innerWidth; H = global.innerHeight;
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
@@ -5429,7 +5455,7 @@ var qrcode = function() {
     canvas.style.height = H + 'px';
   }
 
-  function cap() { return lowEnd ? 170 : 300; }
+  function cap() { return lite ? 90 : (lowEnd ? 170 : 300); }
 
   function add(p) {
     if (parts.length >= cap()) return;
@@ -6008,7 +6034,7 @@ var qrcode = function() {
   }
 
   // Gentle parallax: scenery layers follow the finger / mouse a little.
-  if (!fx.reduceMotion) {
+  if (!fx.reduceMotion && !window.WISHKILN_LITE_ON) {
     var pending = false, px = 0, py = 0;
     var move = function (x, y) {
       px = x; py = y;
