@@ -996,7 +996,8 @@ legend { font-weight: 900; margin-bottom: 12px; font-size: 17px; color: #2a1446;
 <script>
 (function () {
   'use strict';
-  window.WISHKILN_CARD_PAGE = "wk-test-423748d0.html";
+  // Card links point back to THIS page's own address (works hosted, renamed, or opened as a downloaded file).
+  window.WISHKILN_CARD_PAGE = location.href.split('#')[0];
   var isCard = location.hash.length > 1;
   var tpl = document.getElementById(isCard ? 'tpl-card' : 'tpl-maker');
   document.body.className = isCard ? 'card-page' : 'maker-page';
