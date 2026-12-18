@@ -1,8 +1,8 @@
 // Tabkiln service worker: offline support. Big engine files (models, wasm, language data) are cached
 // the first time a tool uses them and kept across site updates.
-const VER = "20261213d";
+const VER = "20261218p";
 const BASE = "/tabkiln/";
-const SHELL = ["/tabkiln/", "/tabkiln/assets/css/app.css?v=20261213d", "/tabkiln/assets/js/core.js?v=20261213d", "/tabkiln/favicon.svg"];
+const SHELL = ["/tabkiln/", "/tabkiln/assets/css/app.css?v=20261218p", "/tabkiln/assets/js/core.js?v=20261218p", "/tabkiln/favicon.svg"];
 const C_PAGES = "tk-pages-" + VER;
 const C_ASSETS = "tk-assets-" + VER;
 const C_BIG = "tk-engines-1";
