@@ -222,6 +222,19 @@
     } catch (err) {}
   });
 
+  // ---- header menu (<details>, works without JS): close it on an outside tap or Escape
+  var mn = $("menu");
+  if (mn) {
+    document.addEventListener("click", function (e) { if (mn.open && !mn.contains(e.target)) mn.open = false; });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && mn.open) mn.open = false; });
+  }
+
+  // ---- home banner: pause its animations while it is scrolled out of view (saves battery/CPU on phones)
+  var bn = document.querySelector(".bn-joltjoy");
+  if (bn && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (es) { bn.classList.toggle("bn-off", !es[0].isIntersecting); }).observe(bn);
+  }
+
   // ---- home: continue playing
   var rs = $("recent-strip");
   if (rs) {
