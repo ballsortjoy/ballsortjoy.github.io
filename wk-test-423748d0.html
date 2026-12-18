@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="googlebot" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#fbf7ff">
+<meta name="theme-color" content="#0c0716">
 <title>You have a surprise!</title>
 <meta property="og:title" content="You have a surprise!">
 <meta name="description" content="Someone sent you a surprise. Tap to open it.">
@@ -982,6 +982,38 @@ html.wk-lite *, html.wk-lite *::before, html.wk-lite *::after {
   backdrop-filter: none !important;
 }
 
+/* ================= v5: richer opening (Dec 18, 2026) =================
+   As the gift opens: petals fly out (effects.js), a soft halo glows up behind
+   the card and stays faintly, and the card swings in with a slight 3D tilt
+   before it settles. The name arrives after the burst. Only transform and
+   opacity animate (one layer each), so weak phones stay smooth. */
+.opened { --halo: rgba(255, 238, 200, .7); }
+.theme-birthday .opened, .theme-rosegold .opened { --halo: rgba(255, 196, 214, .7); }
+.theme-wedding .opened, .theme-anniversary .opened { --halo: rgba(255, 205, 215, .7); }
+.theme-royal .opened, .theme-eidgold .opened, .theme-eid .opened { --halo: rgba(255, 226, 150, .65); }
+.theme-nikah .opened { --halo: rgba(255, 196, 110, .6); }
+.theme-ramadan .opened { --halo: rgba(230, 214, 255, .6); }
+.theme-thankyou .opened { --halo: rgba(255, 246, 190, .7); }
+.card-slot { position: relative; }
+.revealed .card-slot { perspective: 1100px; }
+.revealed .card-slot::before { content: ""; position: absolute; left: 50%; top: 42%; width: 380px; height: 380px; margin: -190px 0 0 -190px; pointer-events: none; border-radius: 50%; z-index: -1; background: radial-gradient(circle, var(--halo) 0%, rgba(255, 255, 255, 0) 62%); animation: haloGlow 2.4s ease-out both; }
+@keyframes haloGlow { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: .5; } }
+.revealed .card-in { animation: cardSwing 1.3s cubic-bezier(.2, .8, .25, 1) both; transform-origin: 50% 60%; }
+@keyframes cardSwing {
+  0% { opacity: 0; transform: translateY(110px) scale(.55) rotateX(38deg) rotateY(-16deg); }
+  45% { opacity: 1; transform: translateY(-14px) scale(1.04) rotateX(-7deg) rotateY(7deg); }
+  72% { transform: translateY(4px) scale(.99) rotateX(3deg) rotateY(-3deg); }
+  100% { opacity: 1; transform: none; }
+}
+/* the name now arrives just after the burst and the swing */
+.card-in .card-to .ch { animation-delay: calc(1.05s + min(var(--i), 24) * 55ms); }
+.card-in .card-kicker { animation: kickerIn .8s .6s var(--ease-pop) both !important; }
+.card-in .card-to::after { animation-delay: 2.3s; }
+@media (prefers-reduced-motion: reduce) {
+  .revealed .card-in { animation: none !important; }
+  .revealed .card-slot::before { animation: none; opacity: .45; }
+}
+
 /* ================= Yayly premium (v4) =================
    Four richer looks: Royal Wedding, Eid Gold Night, Rose Gold Birthday, Nikah & Mehndi.
    All art is code-drawn (art.js). Free for now ("Premium - free for now"). */
@@ -1215,6 +1247,148 @@ html.wk-lite .gdust.gd2, html.wk-lite .gdust.gd3, html.wk-lite .card-premium .ca
 /* Sound button stays on screen while premium music plays */
 .btn-sound.btn-sound-float { position: fixed; top: 12px; inset-inline-end: 12px; z-index: 9; margin: 0; background: rgba(10, 6, 24, .55); color: #fff; border: 1px solid rgba(247, 220, 140, .6); }
 
+/* v5: on phones the falling petals take over from the densest gold-dust layer */
+@media (max-width: 499px) { .gdust.gd3 { display: none; } }
+
+
+/* v6 dark look (Dec 18, 2026): Awais asked "full dark ho web or patyan ka".
+   Loaded LAST. Maker page = deep plum-navy night with gold/rose accents; opened-card scenes = deep night tones per theme.
+   The card face itself stays ivory/cream on purpose so names, Urdu and the scratch foil stay clearly readable. */
+:root { color-scheme: dark; --dk-bg: #0c0716; --dk-bg2: #150c26; --dk-panel: #1b1130; --dk-panel2: #23173d; --dk-line: rgba(232, 196, 106, .18); --dk-text: #f4ecff; --dk-muted: #bfb1d9; --dk-gold: #f1cb68; --dk-rose: #ff7aa8; }
+
+/* ---------- maker page ---------- */
+body { color: var(--dk-text); background: radial-gradient(120% 60% at 50% 0%, #1f1038 0%, var(--dk-bg) 60%) fixed, var(--dk-bg); }
+.maker-page { background: transparent; }
+.mb1 { background: radial-gradient(circle, rgba(255, 92, 150, .16), rgba(255, 92, 150, 0) 68%); }
+.mb2 { background: radial-gradient(circle, rgba(139, 92, 246, .18), rgba(139, 92, 246, 0) 68%); }
+.mb3 { background: radial-gradient(circle, rgba(241, 203, 104, .10), rgba(241, 203, 104, 0) 68%); }
+.brand { color: var(--dk-text); }
+.tag, .intro .tag { color: #2a1238; background: linear-gradient(135deg, #fff3c4, #f1cb68); }
+.intro h1 { background: linear-gradient(90deg, #fff3c4 0%, #f1cb68 45%, #ff8fb8 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.intro p { color: var(--dk-muted); }
+.panel { background: linear-gradient(180deg, rgba(35, 23, 61, .92), rgba(24, 15, 42, .94)); border: 1px solid var(--dk-line); box-shadow: 0 14px 44px rgba(0, 0, 0, .45), 0 1px 0 rgba(255, 255, 255, .05) inset; }
+legend { color: var(--dk-text); }
+.theme-tile { background: var(--dk-panel2); border-color: rgba(255, 255, 255, .08); }
+.theme-tile:has(input:checked) { border-color: var(--dk-gold); box-shadow: 0 0 0 4px rgba(241, 203, 104, .22), 0 10px 24px rgba(0, 0, 0, .45); }
+.tile-name { color: var(--dk-text); }
+.tile-name small { color: var(--dk-muted); }
+.field { color: #e6dbf7; }
+.field input, .field textarea { background: #120a22; border-color: rgba(255, 255, 255, .14); color: var(--dk-text); }
+.field input::placeholder, .field textarea::placeholder { color: #8d7fab; }
+.field input:focus, .field textarea:focus { background: #160d2a; border-color: var(--dk-gold); box-shadow: 0 0 0 4px rgba(241, 203, 104, .18); }
+.hint, .counter { color: var(--dk-muted); }
+.warning { color: #ff9b8f; }
+.result { background: linear-gradient(135deg, #2a1236, #1d1438); border-color: var(--dk-line); }
+.preview-label { color: var(--dk-muted); }
+.maker-page .btn:not(.btn-primary):not(.btn-whatsapp) { background: var(--dk-panel2); color: var(--dk-text); border-color: rgba(255, 255, 255, .16); }
+.maker-page .btn-primary { background: linear-gradient(135deg, #e0186f 0%, #7c3aed 100%); color: #fff; border: 0; }
+.maker-page .btn-whatsapp { background: linear-gradient(135deg, #1fb85a, #0e8a43); color: #fff; border: 0; }
+.lang-pick { background: var(--dk-panel2); border-color: rgba(255, 255, 255, .16); box-shadow: 0 4px 14px rgba(0, 0, 0, .35); }
+.lang-pick select { color: var(--dk-text); background-image: linear-gradient(45deg, transparent 50%, var(--dk-gold) 50%), linear-gradient(135deg, var(--dk-gold) 50%, transparent 50%); }
+.lang-pick select option { background: #1b1130; color: var(--dk-text); }
+.lang-globe::after { background: var(--dk-gold); }
+.footer { color: var(--dk-muted); }
+.footer a { color: var(--dk-gold); }
+.premium-title { color: #fbe7b0; }
+.tile-premium { border-color: rgba(232, 196, 106, .45); background: linear-gradient(180deg, #2a1d10, #1d1430); }
+.photo-box { background: linear-gradient(180deg, #221630, #1a1128); border-color: rgba(224, 194, 122, .5); color: var(--dk-text); }
+.qr-dialog { background: linear-gradient(180deg, #23173d, #170e2a); color: var(--dk-text); }
+.qr-title { color: var(--dk-text); }
+.toast { background: #f1cb68; color: #1c1030; }
+.about { color: #cfc2e6; }
+.about h2, .about h3 { color: #fbe7b0; }
+.about a { color: var(--dk-gold); }
+
+/* darker tile art bottoms (were bright pink/peach/mint) */
+.tile-birthday .tile-art { background: radial-gradient(circle at 50% 120%, rgba(255, 120, 90, .45) 0, rgba(255, 120, 90, 0) 60%), linear-gradient(180deg, #1a0833, #3a1257 70%, #5a1d5e); }
+.tile-wedding .tile-art { background: radial-gradient(circle at 30% 30%, rgba(255, 214, 160, .45) 0 3px, transparent 4px) 0 0 / 26px 26px, linear-gradient(180deg, #1e0510, #3e0c1f 70%, #5e1a2e); }
+.tile-anniversary .tile-art { background: radial-gradient(circle at 50% 50%, rgba(255, 120, 150, .3), rgba(255, 120, 150, 0) 60%), linear-gradient(180deg, #14020a, #3e0a1e 70%, #5c1230); }
+.tile-thankyou .tile-art { background: radial-gradient(circle at 50% -10%, rgba(255, 230, 150, .35) 0, rgba(255, 230, 150, 0) 55%), linear-gradient(180deg, #071c1b, #0e3a38 70%, #1f3448); }
+.tile-rosegold .tile-art { background: var(--art-bokeh-tile) 0 0 / 120px, linear-gradient(135deg, #14050a, #34101c 55%, #5a2434); }
+.tile-ramadan .tile-art { background: var(--art-starfield) 0 0 / 180px, linear-gradient(180deg, #06030f, #150a2e 70%, #2a1748); }
+
+/* maker live preview frames */
+.preview-frame.theme-birthday { background: linear-gradient(180deg, #0d0420 0%, #1f0a3d 45%, #3a1257 80%, #5a1d5e 100%); }
+.preview-frame.theme-eid { background: linear-gradient(180deg, #02060f 0%, #050f24 50%, #06261f 100%); }
+.preview-frame.theme-ramadan { background: linear-gradient(180deg, #04020f 0%, #0d0624 55%, #2a1748 100%); }
+.preview-frame.theme-wedding { background: linear-gradient(180deg, #14030a 0%, #2e0816 50%, #5e1a2e 100%); }
+.preview-frame.theme-anniversary { background: linear-gradient(180deg, #0c0106 0%, #22040f 50%, #561230 100%); }
+.preview-frame.theme-thankyou { background: linear-gradient(180deg, #0e0618 0%, #24103a 55%, #1a3a3c 100%); }
+.preview-frame.theme-royal { background: linear-gradient(180deg, #0a0104 0%, #240510 55%, #14020a 100%); }
+.preview-frame.theme-eidgold { background: linear-gradient(180deg, #010208 0%, #050a1c 55%, #0a1230 100%); }
+.preview-frame.theme-rosegold { background: linear-gradient(180deg, #12050a 0%, #2a0d16 50%, #5a2434 100%); }
+.preview-frame.theme-nikah { background: linear-gradient(180deg, #010d08 0%, #03190f 55%, #062a1d 100%); }
+
+/* ---------- opened card: deep night scenes ---------- */
+.card-page { background: #07040d; }
+.stage.theme-birthday, .scenery-birthday .sky { background: linear-gradient(180deg, #0d0420 0%, #1f0a3d 40%, #3a1257 75%, #5a1d5e 100%); }
+.stage.theme-eid, .scenery-eid .sky { background: linear-gradient(180deg, #02060f 0%, #050f24 45%, #071a2e 76%, #06261f 100%); }
+.stage.theme-ramadan, .scenery-ramadan .sky { background: linear-gradient(180deg, #04020f 0%, #0d0624 45%, #1a0f3a 80%, #2a1748 100%); }
+.stage.theme-wedding, .scenery-wedding .sky { background: linear-gradient(180deg, #14030a 0%, #2e0816 45%, #4a0f24 80%, #5e1a2e 100%); }
+.stage.theme-anniversary, .scenery-anniversary .sky { background: radial-gradient(90% 60% at 50% 42%, #4a0a22 0%, #22040f 55%, #0c0106 100%); }
+.stage.theme-thankyou, .scenery-thankyou .sky { background: linear-gradient(180deg, #0e0618 0%, #24103a 45%, #2f1a48 80%, #1a3a3c 100%); }
+.stage.theme-royal, .scenery-royal .sky { background: radial-gradient(90% 60% at 50% 40%, #3a0a16 0%, #1c030a 55%, #0a0104 100%); }
+.stage.theme-eidgold, .scenery-eidgold .sky { background: linear-gradient(180deg, #010208 0%, #050a1c 55%, #0a1230 100%); }
+.stage.theme-rosegold, .scenery-rosegold .sky { background: linear-gradient(160deg, #12050a 0%, #2a0d16 45%, #43182a 80%, #5a2434 100%); }
+.stage.theme-nikah, .scenery-nikah .sky { background: linear-gradient(180deg, #010d08 0%, #03190f 55%, #062a1d 100%); }
+.stage.theme-mystery, .scenery-mystery .sky { background: radial-gradient(120% 70% at 50% 40%, #24124d 0%, #110828 45%, #06030f 100%); }
+/* keep busy bright patterns subdued on the darker skies */
+.scenery-royal .damask { opacity: .55; }
+.scenery-wedding .bokeh, .scenery-anniversary .bokeh { opacity: .7; }
+/* card sits on a deep scene: slightly stronger lift so it pops */
+.stage .card { box-shadow: 0 26px 70px rgba(0, 0, 0, .65), 0 0 0 1px rgba(255, 236, 190, .08); }
+
+/* ---------- v6 maker animations (light: transform/opacity; none in lite / reduced motion) ---------- */
+.fx-star { position: absolute; border-radius: 50%; background: #fff6d8; box-shadow: 0 0 6px rgba(255, 236, 180, .9); opacity: .2; will-change: opacity; animation: fxTwinkle 4s ease-in-out infinite; }
+@keyframes fxTwinkle { 0%, 100% { opacity: .15; transform: scale(.7); } 50% { opacity: .95; transform: scale(1); } }
+.fx-petal { position: absolute; top: -40px; border-radius: 80% 10% 80% 10%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28), 0 0 8px rgba(255, 200, 220, .15); opacity: .85; will-change: transform; animation: fxFall 18s linear infinite; }
+@keyframes fxFall {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  8% { opacity: .85; }
+  50% { transform: translate3d(var(--sway, 50px), 55vh, 0) rotate(calc(var(--spin, 360deg) / 2)); }
+  92% { opacity: .8; }
+  100% { transform: translate3d(calc(var(--sway, 50px) * -0.4), 112vh, 0) rotate(var(--spin, 360deg)); opacity: 0; }
+}
+.fx-paused .fx-star, .fx-paused .fx-petal, .fx-paused .mb, .fx-paused .brand, .fx-paused .intro h1 { animation-play-state: paused; }
+/* animated gold gradient on logo + heading */
+.brand { background: linear-gradient(90deg, #fff3c4, #f1cb68, #ff8fb8, #f1cb68, #fff3c4) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: fxGold 8s linear infinite; }
+.brand .brand-mark { animation: fxMark 4s ease-in-out infinite; }
+.intro h1 { background-size: 250% 100%; animation: fxGold 10s ease-in-out infinite alternate; }
+@keyframes fxGold { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+@keyframes fxMark { 0%, 100% { transform: rotate(-6deg) scale(1); } 50% { transform: rotate(6deg) scale(1.08); } }
+/* sections slide in one after another */
+.intro, .maker-grid .panel, .preview-col { animation: fxRise .7s cubic-bezier(.2, .9, .25, 1) both; }
+.maker-grid .panel { animation-delay: .12s; }
+.preview-col { animation-delay: .24s; }
+#maker fieldset { animation: fxRise .6s cubic-bezier(.2, .9, .25, 1) both; }
+#maker fieldset:nth-of-type(2) { animation-delay: .3s; }
+#maker fieldset:nth-of-type(3) { animation-delay: .45s; }
+@keyframes fxRise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+/* tiles lift + glow, pop on pick */
+@media (hover: hover) { .theme-tile:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0, 0, 0, .5), 0 0 0 1px rgba(241, 203, 104, .35); } }
+.theme-tile:active { transform: scale(.97); }
+.theme-tile.fx-pop { animation: fxPop .45s cubic-bezier(.2, .9, .25, 1.35) both; }
+@keyframes fxPop { 0% { transform: scale(.94); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
+.theme-tile:has(input:checked) .tile-art { animation: fxGlow 2.6s ease-in-out infinite; }
+@keyframes fxGlow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.15); } }
+/* live preview gently floats */
+.preview-frame { animation: fxFloat 6s ease-in-out infinite; }
+@keyframes fxFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+/* main button: stronger shimmer + soft breathing glow */
+.btn-primary.btn-wide { animation: fxBreath 3s ease-in-out infinite; }
+@keyframes fxBreath { 0%, 100% { box-shadow: 0 8px 22px rgba(224, 24, 111, .35); } 50% { box-shadow: 0 8px 30px rgba(224, 24, 111, .6), 0 0 0 3px rgba(241, 203, 104, .18); } }
+
+html.wk-lite .fx-star, html.wk-lite .fx-petal { display: none; }
+html.wk-lite .brand, html.wk-lite .intro h1, html.wk-lite .preview-frame, html.wk-lite .btn-primary.btn-wide, html.wk-lite .theme-tile:has(input:checked) .tile-art { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .fx-star, .fx-petal { display: none; }
+  .brand, .brand .brand-mark, .intro h1, .intro, .maker-grid .panel, .preview-col, #maker fieldset, .theme-tile.fx-pop, .preview-frame, .btn-primary.btn-wide, .theme-tile:has(input:checked) .tile-art { animation: none !important; }
+}
+/* thank-you night meadow: dim the daylight bits */
+.scenery-thankyou .meadow { background: radial-gradient(ellipse at 50% 0, #2f6a45, #173d2a 70%); }
+.scenery-thankyou .cloud { background: rgba(200, 190, 255, .12); }
+.scenery-thankyou .rays { opacity: .35; }
+.scenery-rosegold .rbokeh { opacity: .6; }
 
 </style>
 <script>
@@ -2669,7 +2843,7 @@ g.WK_I18N = {
   document.body.className = isCard ? 'card-page' : 'maker-page';
   document.title = isCard ? 'You have a surprise!' : "Yayly - make an animated surprise card";
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = isCard ? '#140a2e' : '#fbf7ff';
+  if (meta) meta.content = isCard ? '#07040d' : '#0c0716';
   document.body.appendChild(tpl.content.cloneNode(true));
   // "Make a card" links go back to this same page, whatever its address or file name.
   var self = location.href.split('#')[0];
@@ -5597,7 +5771,7 @@ var qrcode = function() {
 
   function drawBirthdayBackdrop(ctx, W, H, art) {
     var g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#2a0f4f'); g.addColorStop(0.38, '#5b2387'); g.addColorStop(0.74, '#b8458f'); g.addColorStop(1, '#ff9e7d');
+    g.addColorStop(0, '#0d0420'); g.addColorStop(0.4, '#1f0a3d'); g.addColorStop(0.75, '#3a1257'); g.addColorStop(1, '#5a1d5e');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
     radialGlow(ctx, W * 0.12, H * 0.3, 220, 'rgba(255,255,255,.16)');
@@ -5620,7 +5794,7 @@ var qrcode = function() {
 
   function drawEidBackdrop(ctx, W, H, art) {
     var g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#050f24'); g.addColorStop(0.45, '#0a2244'); g.addColorStop(0.76, '#0c3b4a'); g.addColorStop(1, '#0e4a3c');
+    g.addColorStop(0, '#02060f'); g.addColorStop(0.45, '#050f24'); g.addColorStop(0.76, '#071a2e'); g.addColorStop(1, '#06261f');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
     var geo = pattern(ctx, art, 'geo-sky', 110);
@@ -5728,7 +5902,7 @@ var qrcode = function() {
   // ---- Ramadan ----
   function drawRamadanBackdrop(ctx, W, H, art) {
     var g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#0b0626'); g.addColorStop(0.45, '#22124a'); g.addColorStop(0.8, '#3d2370'); g.addColorStop(1, '#5a2f7a');
+    g.addColorStop(0, '#04020f'); g.addColorStop(0.45, '#0d0624'); g.addColorStop(0.8, '#1a0f3a'); g.addColorStop(1, '#2a1748');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     radialGlow(ctx, W * 0.5, H * 0.95, 700, 'rgba(255,170,80,.28)');
     var stars = pattern(ctx, art, 'starfield', 560);
@@ -5794,7 +5968,7 @@ var qrcode = function() {
   // ---- Wedding ----
   function drawWeddingBackdrop(ctx, W, H, art) {
     var g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#3d0f22'); g.addColorStop(0.45, '#7a2440'); g.addColorStop(0.8, '#c4607c'); g.addColorStop(1, '#f2a7a0');
+    g.addColorStop(0, '#14030a'); g.addColorStop(0.45, '#2e0816'); g.addColorStop(0.8, '#4a0f24'); g.addColorStop(1, '#5e1a2e');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     radialGlow(ctx, W * 0.5, H * 0.45, 620, 'rgba(255,220,200,.22)');
     var rnd = seeded(9);
@@ -5810,7 +5984,7 @@ var qrcode = function() {
   // ---- Anniversary ----
   function drawAnniversaryBackdrop(ctx, W, H, art) {
     var g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#22040f'); g.addColorStop(0.45, '#5c0f2e'); g.addColorStop(0.85, '#a3264f'); g.addColorStop(1, '#d9607a');
+    g.addColorStop(0, '#0c0106'); g.addColorStop(0.45, '#22040f'); g.addColorStop(0.85, '#3e0a1e'); g.addColorStop(1, '#561230');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     radialGlow(ctx, W * 0.5, H * 0.4, 640, 'rgba(255,190,200,.2)');
     var rnd = seeded(17);
@@ -5828,11 +6002,11 @@ var qrcode = function() {
   // ---- Thank you ----
   function drawThankyouBackdrop(ctx, W, H, art) {
     var g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#0f5c58'); g.addColorStop(0.45, '#2a9d8f'); g.addColorStop(0.82, '#8fdcc0'); g.addColorStop(1, '#d8f5c8');
+    g.addColorStop(0, '#0e0618'); g.addColorStop(0.45, '#24103a'); g.addColorStop(0.82, '#2f1a48'); g.addColorStop(1, '#1a3a3c');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     img(ctx, art, 'sun-rays', W / 2 - 600, -560, 1200, 1200);
-    ctx.fillStyle = '#7cc47f'; ctx.beginPath(); ctx.ellipse(W / 2, H + 60, W * 0.8, 200, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#5fae6e'; ctx.beginPath(); ctx.ellipse(W * 0.2, H + 80, W * 0.5, 170, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1f4a33'; ctx.beginPath(); ctx.ellipse(W / 2, H + 60, W * 0.8, 200, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#173d2a'; ctx.beginPath(); ctx.ellipse(W * 0.2, H + 80, W * 0.5, 170, 0, 0, Math.PI * 2); ctx.fill();
     [['tulip-pink', 20, 120], ['tulip-violet', 90, 100], ['tulip-pink', W - 90, 120], ['tulip-violet', W - 150, 96]].forEach(function (t) { img(ctx, art, t[0], t[1], H - t[2] * 2.5, t[2], t[2] * 2.5); });
     img(ctx, art, 'daisy-white', 160, H - 120, 110, 110);
     img(ctx, art, 'daisy-peach', W - 260, H - 110, 100, 100);
@@ -5888,7 +6062,7 @@ var qrcode = function() {
   // ---- Royal Wedding ----
   function drawRoyalBackdrop(ctx, W, H, art) {
     var g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#1a0309'); g.addColorStop(0.5, '#4a0d1c'); g.addColorStop(1, '#2a0612');
+    g.addColorStop(0, '#0a0104'); g.addColorStop(0.5, '#240510'); g.addColorStop(1, '#14020a');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     fillPattern(ctx, art, 'damask-gold', 120, 0, 0, W, H, 0.9);
     radialGlow(ctx, W / 2, H * 0.42, 700, 'rgba(255,214,140,.22)');
@@ -5902,7 +6076,7 @@ var qrcode = function() {
   // ---- Eid Gold Night ----
   function drawEidGoldBackdrop(ctx, W, H, art) {
     var g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#02040e'); g.addColorStop(0.55, '#0a1430'); g.addColorStop(1, '#14204a');
+    g.addColorStop(0, '#010208'); g.addColorStop(0.55, '#050a1c'); g.addColorStop(1, '#0a1230');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     fillPattern(ctx, art, 'starfield', 520, 0, 0, W, H * 0.8, 1);
     ctx.save(); ctx.globalAlpha = 0.55; img(ctx, art, 'mandala-faint', W / 2 - 700, H / 2 - 700, 1400, 1400); ctx.restore();
@@ -5921,7 +6095,7 @@ var qrcode = function() {
   // ---- Rose Gold Birthday ----
   function drawRoseGoldBackdrop(ctx, W, H, art) {
     var g = ctx.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, '#3a1a22'); g.addColorStop(0.45, '#7a3d48'); g.addColorStop(0.8, '#c47a7e'); g.addColorStop(1, '#e8b4a8');
+    g.addColorStop(0, '#12050a'); g.addColorStop(0.45, '#2a0d16'); g.addColorStop(0.8, '#43182a'); g.addColorStop(1, '#5a2434');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     fillPattern(ctx, art, 'bokeh-tile', 360, 0, 0, W, H, 0.9);
     radialGlow(ctx, W / 2, H * 0.45, 680, 'rgba(255,220,205,.22)');
@@ -5933,7 +6107,7 @@ var qrcode = function() {
   // ---- Nikah & Mehndi ----
   function drawNikahBackdrop(ctx, W, H, art) {
     var g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#04261b'); g.addColorStop(0.55, '#0a3d2c'); g.addColorStop(1, '#14553c');
+    g.addColorStop(0, '#010d08'); g.addColorStop(0.55, '#03190f'); g.addColorStop(1, '#062a1d');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     fillPattern(ctx, art, 'paisley-gold', 150, 0, 0, W, H, 0.12);
     radialGlow(ctx, W / 2, H * 0.45, 680, 'rgba(255,200,110,.2)');
@@ -6331,7 +6505,7 @@ var qrcode = function() {
   function setup(c) {
     canvas = c;
     ctx = canvas.getContext('2d');
-    dpr = lite ? 1 : Math.min(global.devicePixelRatio || 1, lowEnd ? 1.25 : 1.5);
+    dpr = lite ? 1 : Math.min(global.devicePixelRatio || 1, lowEnd ? 1 : 1.5);
     W = global.innerWidth; H = global.innerHeight;
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
@@ -6355,7 +6529,7 @@ var qrcode = function() {
 
   function stop() {
     if (raf) cancelAnimationFrame(raf);
-    raf = 0; parts = []; rockets = []; endAt = 0;
+    raf = 0; parts = []; rockets = []; petals = []; petalRain = null; endAt = 0;
     if (ctx) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); }
     if (canvas) canvas.classList.remove('on');
   }
@@ -6381,6 +6555,8 @@ var qrcode = function() {
       if (rk.vy >= -1.2 || rk.y <= rk.top) { explode(rk); rockets.splice(r, 1); }
     }
 
+    petalFrame(k, now, false, fade);
+
     for (var j = parts.length - 1; j >= 0; j--) {
       var p = parts[j];
       p.age += 16.67 * k;
@@ -6388,8 +6564,9 @@ var qrcode = function() {
       if (!step(p, k) || (p.life && p.age > p.life)) { parts.splice(j, 1); continue; }
       draw(p, fade);
     }
+    petalFrame(k, now, true, fade);
     ctx.globalAlpha = 1;
-    if (now < endAt && (parts.length || rockets.length || now < endAt - 200)) {
+    if (now < endAt && (parts.length || rockets.length || petals.length || petalRain || now < endAt - 200)) {
       raf = requestAnimationFrame(frame);
     } else {
       stop();
@@ -6501,6 +6678,172 @@ var qrcode = function() {
     }
   }
 
+  // ---------------------------------------------------------------- v5: falling petals
+  // Petals are drawn once into small sprites (original canvas drawing, no
+  // image files), then each falling petal is a cheap drawImage. Depth layers:
+  // small dim petals at the back, big soft (pre-blurred) petals in front.
+  // A burst flies out of the gift as it opens, then petals fall for ~10 s,
+  // then a light drizzle. Own small cap so the theme effects are not starved.
+
+  var PETAL_STYLE = { birthday: 'rose', rosegold: 'rose', wedding: 'rose', anniversary: 'rose', royal: 'rose', nikah: 'marigold', eid: 'gold', ramadan: 'gold', eidgold: 'gold', thankyou: 'mixed' };
+  // v5b (Dec 18): deeper, richer petal colours so they stand out on light card faces.
+  // Each entry: [light centre, deep edge, dark outline/vein].
+  var PETAL_COLORS = {
+    birthday: [['#e0187a', '#8e0a4c', '#4f0428'], ['#c2185b', '#6d0836', '#3a031c'], ['#f05a00', '#a83200', '#5a1a00'], ['#8e44e8', '#4a148c', '#26074a']],
+    rosegold: [['#c8173e', '#76061f', '#3e020f'], ['#b0123a', '#64041c', '#34010c'], ['#d6264f', '#860a2a', '#460414']],
+    wedding: [['#d01446', '#7c0526', '#410212'], ['#e0315f', '#93092f', '#4c0417'], ['#b80b34', '#68031b', '#36010c']],
+    anniversary: [['#d40d3c', '#78031f', '#3e010e'], ['#e82756', '#900834', '#4a031a'], ['#a8072c', '#580214', '#2e0008']],
+    royal: [['#c4122f', '#6a0414', '#38010a'], ['#9a0b26', '#4e020f', '#2a0006'], ['#e0a21e', '#8a5a06', '#4a2e02']],
+    nikah: [['#ff8a00', '#c74400', '#6e2200'], ['#f26a00', '#a33400', '#5a1a00'], ['#ffa000', '#cc6200', '#6e3400'], ['#c8102e', '#6e0418', '#3a010b']],
+    eid: [['#f0a91c', '#8f5506', '#4a2a02'], ['#e09012', '#7a4404', '#3f2101'], ['#f5b830', '#9c6208', '#523103']],
+    ramadan: [['#eea21a', '#8c5205', '#482a02'], ['#7c4ddb', '#3b1a96', '#1f0b52'], ['#f2b028', '#966006', '#4e3002']],
+    eidgold: [['#f0a91c', '#8f5506', '#4a2a02'], ['#d9850e', '#6e3c03', '#3a1e01'], ['#f5b830', '#9c6208', '#523103']],
+    thankyou: [['#e8456f', '#a3123f', '#560620'], ['#1aa39a', '#0b6660', '#043632'], ['#ff7043', '#c23b12', '#661c05'], ['#9c4dcc', '#5c1f8a', '#300e4a']]
+  };
+
+  var petals = [], petalRain = null, sprites = {};
+  function petalCap() { return lite ? 14 : (lowEnd ? 24 : 60); }
+
+  function petalShape(g, style, s) {
+    g.beginPath();
+    if (style === 'marigold') { // short ruffled petal, frilly top edge
+      g.moveTo(0, s * 0.95);
+      g.bezierCurveTo(-s * 0.55, s * 0.6, -s * 0.62, -s * 0.2, -s * 0.5, -s * 0.62);
+      g.quadraticCurveTo(-s * 0.33, -s * 0.98, -s * 0.17, -s * 0.66);
+      g.quadraticCurveTo(0, -s * 1.02, s * 0.17, -s * 0.66);
+      g.quadraticCurveTo(s * 0.33, -s * 0.98, s * 0.5, -s * 0.62);
+      g.bezierCurveTo(s * 0.62, -s * 0.2, s * 0.55, s * 0.6, 0, s * 0.95);
+    } else if (style === 'gold') { // slim almond petal
+      g.moveTo(0, -s);
+      g.bezierCurveTo(s * 0.55, -s * 0.55, s * 0.5, s * 0.55, 0, s);
+      g.bezierCurveTo(-s * 0.5, s * 0.55, -s * 0.55, -s * 0.55, 0, -s);
+    } else { // rose petal: round, with a soft notch at the top
+      g.moveTo(0, s * 0.95);
+      g.bezierCurveTo(-s * 0.95, s * 0.35, -s * 0.85, -s * 0.85, -s * 0.18, -s * 0.9);
+      g.quadraticCurveTo(0, -s * 0.72, s * 0.18, -s * 0.9);
+      g.bezierCurveTo(s * 0.85, -s * 0.85, s * 0.95, s * 0.35, 0, s * 0.95);
+    }
+    g.closePath();
+  }
+
+  // One sprite per (theme, colour, soft?) - made lazily, at most ~8 per theme.
+  function sprite(theme, ci, soft) {
+    var key = theme + ci + (soft ? 's' : '');
+    if (sprites[key]) return sprites[key];
+    var style = PETAL_STYLE[theme] || 'rose';
+    var col = (PETAL_COLORS[theme] || PETAL_COLORS.birthday)[ci];
+    var shadow = !soft && !lite, s = 20, pad = soft ? 8 : (shadow ? 5 : 3), R = lite ? 1 : Math.max(1, Math.min(global.devicePixelRatio || 1, lowEnd ? 1 : 1.5));
+    var cv = document.createElement('canvas');
+    cv.width = cv.height = Math.ceil((s * 2 + pad * 2) * R);
+    var g = cv.getContext('2d');
+    g.setTransform(R, 0, 0, R, (s + pad) * R, (s + pad) * R);
+    if (soft && 'filter' in g) g.filter = 'blur(2.2px)';
+    var grad = style === 'gold'
+      ? g.createLinearGradient(-s * 0.6, -s, s * 0.6, s)
+      : g.createRadialGradient(-s * 0.15, -s * 0.35, s * 0.1, 0, s * 0.3, s * 1.3);
+    if (style === 'gold') { grad.addColorStop(0, col[0]); grad.addColorStop(0.45, col[1]); grad.addColorStop(0.62, col[0]); grad.addColorStop(1, col[1]); }
+    else { grad.addColorStop(0, col[0]); grad.addColorStop(1, col[1]); }
+    g.fillStyle = grad;
+    // tiny soft drop shadow baked into the sprite (free at draw time; none in lite)
+    if (shadow) { g.shadowColor = 'rgba(40,0,10,0.35)'; g.shadowBlur = 2.5; g.shadowOffsetX = 0.8; g.shadowOffsetY = 1.4; }
+    petalShape(g, style, s); g.fill();
+    g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetX = 0; g.shadowOffsetY = 0;
+    if (!soft) {
+      // darker edge + vein so it reads clearly as a real petal
+      var dark = col[2] || col[1];
+      // thin light rim first so deep petals still read on dark night scenes
+      g.globalAlpha = 0.5; g.strokeStyle = 'rgba(255,232,238,0.9)'; g.lineWidth = 2.2;
+      petalShape(g, style, s); g.stroke();
+      g.globalAlpha = 0.75; g.strokeStyle = dark; g.lineWidth = 1.1;
+      petalShape(g, style, s); g.stroke();
+      g.globalAlpha = 0.65; g.lineWidth = 1.1;
+      g.beginPath(); g.moveTo(0, s * 0.85); g.quadraticCurveTo(s * 0.08, 0, 0, -s * 0.6); g.stroke();
+      g.globalAlpha = 0.16; g.fillStyle = '#ffffff';
+      g.beginPath(); g.ellipse(-s * 0.22, -s * 0.25, s * 0.12, s * 0.38, -0.3, 0, TAU); g.fill();
+      if (style === 'gold') { g.globalAlpha = 0.95; starPath(g, s * 0.18, -s * 0.42, s * 0.22, 0.25, 4); g.fill(); }
+    }
+    sprites[key] = { cv: cv, w: s * 2 + pad * 2 };
+    return sprites[key];
+  }
+
+  function newPetal(theme, x, y, z) {
+    var n = (PETAL_COLORS[theme] || PETAL_COLORS.birthday).length;
+    var soft = !lowEnd && z > 1.25;
+    return { spr: sprite(theme, Math.floor(Math.random() * n), soft), x: x, y: y, z: z,
+      size: 0.74 * z * (PETAL_STYLE[theme] === 'marigold' ? 0.85 : 1) * rand(0.85, 1.15),
+      vx: rand(-0.3, 0.3), vy: rand(0.5, 1) * z, rot: rand(0, TAU), vr: rand(-0.035, 0.035),
+      flip: rand(0, TAU), vflip: rand(0.03, 0.08), wob: rand(0, TAU), ws: rand(0.018, 0.04), sway: rand(0.5, 1.2), age: 0 };
+  }
+
+  // Draw this card's sprites ahead of time (while the visitor looks at the
+  // gift), so the opening frame does no drawing work and never stutters.
+  function prewarm(theme) {
+    if (reduceMotion || !PETAL_COLORS[theme]) return;
+    var go = function () { for (var i = 0; i < PETAL_COLORS[theme].length; i++) { sprite(theme, i, false); if (!lowEnd) sprite(theme, i, true); } };
+    if (global.requestIdleCallback) global.requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 300);
+  }
+
+  function addPetal(p) { if (petals.length < petalCap()) petals.push(p); }
+
+  function depth() { // most petals mid-layer, a few far back, a few big in front
+    var r = Math.random();
+    return lite ? rand(0.8, 1.15) : r < 0.25 ? rand(0.55, 0.8) : r < 0.87 ? rand(0.85, 1.2) : rand(1.3, lowEnd ? 1.5 : 1.7);
+  }
+
+  function stepPetal(p, k) {
+    p.age += 16.67 * k;
+    var term = 0.55 + 0.75 * p.z; // light things fall slowly; nearer = faster on screen
+    p.vy += (term - p.vy) * 0.035 * k;
+    p.vx *= Math.pow(0.97, k);
+    p.wob += p.ws * k; p.rot += p.vr * k; p.flip += p.vflip * k;
+    p.x += (p.vx + Math.sin(p.wob) * p.sway * p.z) * k;
+    p.y += p.vy * k;
+    return p.y < H + 50 && p.x > -60 && p.x < W + 60;
+  }
+
+  function drawPetal(p, fade) {
+    var w = p.spr.w * p.size, sx = Math.cos(p.flip);
+    if (sx > -0.32 && sx < 0.32) sx = sx < 0 ? -0.32 : 0.32; // never a hairline
+    var cs = Math.cos(p.rot) * dpr, sn = Math.sin(p.rot) * dpr;
+    ctx.setTransform(cs * sx, sn * sx, -sn, cs, p.x * dpr, p.y * dpr);
+    ctx.globalAlpha = fade * (p.z < 0.8 ? 0.7 : p.z > 1.3 ? 0.85 : 1) * Math.min(1, p.age / 250);
+    ctx.drawImage(p.spr.cv, -w / 2, -w / 2, w, w);
+  }
+
+  function petalFrame(k, now, front, fade) {
+    if (!front && petalRain) {
+      var r = petalRain, tNow = now - r.t0;
+      var rate = tNow < r.main ? r.rate : tNow < r.main + r.drizzle ? r.drizzleRate : 0;
+      r.acc += rate * (16.67 * k) / 1000;
+      while (r.acc >= 1) { r.acc -= 1; addPetal(newPetal(r.theme, rand(-20, W + 20), rand(-40, -15), depth())); }
+      if (tNow > r.main + r.drizzle) petalRain = null;
+    }
+    for (var i = petals.length - 1; i >= 0; i--) {
+      var p = petals[i];
+      if ((p.z > 1.25) !== front) continue;
+      if (!front || p.z > 1.25) {
+        if (!stepPetal(p, k)) { petals.splice(i, 1); continue; }
+      }
+      drawPetal(p, fade);
+    }
+  }
+
+  // Gift opens: petals fly up and out of it, then a steady fall + drizzle.
+  function petalBurst(c, theme, x, y) {
+    if (reduceMotion || !c) return;
+    if (canvas !== c || !ctx) setup(c);
+    var n = lite ? 8 : lowEnd ? 14 : 30;
+    for (var i = 0; i < n; i++) {
+      var a = -Math.PI / 2 + rand(-1.25, 1.25), sp = rand(5, 10.5) * Math.min(1.2, Math.max(0.8, H / 800));
+      var p = newPetal(theme, x + rand(-14, 14), y + rand(-10, 10), depth());
+      p.vx = Math.cos(a) * sp; p.vy = Math.sin(a) * sp; p.vr *= 3;
+      addPetal(p);
+    }
+    petalRain = { theme: theme, t0: performance.now(), acc: 0, main: 10500, drizzle: 7500,
+      rate: lite ? 1.6 : lowEnd ? 2.6 : 6, drizzleRate: lite ? 0.6 : lowEnd ? 1.1 : 1.7 };
+    run(19000);
+  }
+
   // ---------------------------------------------------------------- emitters
 
   function confetti(theme, count) {
@@ -6586,7 +6929,8 @@ var qrcode = function() {
   function play(c, theme, durationMs) {
     if (reduceMotion || !c) return;
     setup(c);
-    var m = lowEnd ? 0.7 : 1;
+    // v5: petals now fall on every card, so phones get a little less of the rest.
+    var m = lowEnd ? 0.55 : 0.9;
     switch (theme) {
       case 'birthday':
         confetti('birthday', Math.round(120 * m));
@@ -6601,17 +6945,15 @@ var qrcode = function() {
         glitter('ramadan', Math.round(50 * m));
         break;
       case 'wedding':
-        rain('petal', 'wedding', Math.round(80 * m));
         firework('wedding', 3, 650);
         break;
       case 'anniversary':
-        rain('heart', 'anniversary', Math.round(60 * m));
+        rain('heart', 'anniversary', Math.round(40 * m));
         sparkRing(W / 2, H * 0.42, PALETTES.anniversary, Math.round(40 * m), 7, 1300, 0.04);
         firework('anniversary', 2, 800);
         break;
       case 'thankyou':
         confetti('thankyou', Math.round(70 * m));
-        rain('petal', 'thankyou', Math.round(40 * m));
         rain('flutter', 'thankyou', 6, { colors: ['#74c0fc', '#ffa8c5', '#ffd43b', '#b197fc'] });
         break;
       // Premium: denser, layered celebrations with gold dust.
@@ -6619,11 +6961,10 @@ var qrcode = function() {
         sparkRing(W / 2, H * 0.4, PALETTES.royal, Math.round(60 * m), 8, 1500, 0.03);
         firework('royal', lowEnd ? 3 : 6, 460);
         glitter('royal', Math.round(60 * m));
-        rain('petal', 'royal', Math.round(30 * m), { colors: ['#b8323f', '#e05a6a', '#fff1c1'] });
         break;
       case 'eidgold':
-        firework('eidgold', lowEnd ? 3 : 5, 520);
-        lanterns(Math.round(8 * m));
+        firework('eidgold', lowEnd ? 2 : 5, 620);
+        lanterns(lowEnd ? 4 : 8);
         glitter('eidgold', Math.round(30 * m));
         break;
       case 'rosegold':
@@ -6633,7 +6974,6 @@ var qrcode = function() {
         firework('rosegold', lowEnd ? 3 : 5, 560);
         break;
       case 'nikah':
-        rain('petal', 'nikah', Math.round(64 * m));
         glitter('nikah', Math.round(28 * m), { colors: ['#f7dc8c', '#ffffff', '#ffe9a8'] });
         firework('nikah', lowEnd ? 2 : 4, 700);
         break;
@@ -6787,7 +7127,7 @@ var qrcode = function() {
   function setMuted(m) { muted = !!m; if (muted && audio && audio.suspend) audio.suspend(); if (!muted && audio && audio.resume) audio.resume(); }
 
   global.CardFx = {
-    play: play, burst: burst, sparkle: sparkle, stop: stop,
+    play: play, burst: burst, sparkle: sparkle, stop: stop, petalBurst: petalBurst, prewarm: prewarm,
     tapSound: tapSound, revealSound: revealSound, setMuted: setMuted,
     music: music, stopMusic: stopMusic, hasMusic: function (theme) { return !!SONGS[theme]; },
     isMuted: function () { return muted; },
@@ -7037,6 +7377,59 @@ var qrcode = function() {
 </script>
 <script>
 /*
+ * Yayly maker page: light background animation for the dark look (v6).
+ * Twinkling stars + a few slow falling petals behind the form. Transform/opacity only.
+ * Phone: 6 petals, 18 stars. Desktop: 12 petals, 34 stars. Lite or reduced motion: none.
+ * Paused while the tab is hidden. Also adds a small "pop" when a theme is picked.
+ */
+(function (global) {
+  'use strict';
+  var doc = global.document;
+  if (!doc.body || !doc.body.classList.contains('maker-page')) return;
+  var reduce = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var lite = global.YAYLY_LITE_ON === true;
+
+  // Theme pick pop (tiny, works everywhere except reduced motion where CSS disables it).
+  doc.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || t.name !== 'theme') return;
+    var tile = t.closest ? t.closest('.theme-tile') : null;
+    if (!tile) return;
+    tile.classList.remove('fx-pop'); void tile.offsetWidth; tile.classList.add('fx-pop');
+  });
+
+  if (reduce || lite) return;
+  var bg = doc.querySelector('.maker-bg');
+  if (!bg) return;
+  var phone = global.innerWidth < 700 || (navigator.hardwareConcurrency || 4) <= 4;
+  var nStars = phone ? 18 : 34, nPetals = phone ? 6 : 12;
+  var COLORS = [['#c8173e', '#5e0418'], ['#e0187a', '#4f0428'], ['#f0a91c', '#6b3d03'], ['#8e44e8', '#2a0a52'], ['#ff8a00', '#6e2200']];
+  function r(a, b) { return a + Math.random() * (b - a); }
+  var frag = doc.createDocumentFragment(), i, s;
+  for (i = 0; i < nStars; i++) {
+    s = doc.createElement('i');
+    s.className = 'fx-star';
+    var z = r(2, 4.5);
+    s.style.cssText = 'left:' + r(0, 100).toFixed(1) + '%;top:' + r(0, 100).toFixed(1) + '%;width:' + z.toFixed(1) + 'px;height:' + z.toFixed(1) + 'px;animation-duration:' + r(2.4, 5.5).toFixed(2) + 's;animation-delay:-' + r(0, 5).toFixed(2) + 's';
+    frag.appendChild(s);
+  }
+  for (i = 0; i < nPetals; i++) {
+    s = doc.createElement('i');
+    s.className = 'fx-petal';
+    var c = COLORS[i % COLORS.length], size = r(10, 18), dur = r(14, 24);
+    s.style.cssText = 'left:' + r(2, 96).toFixed(1) + '%;width:' + size.toFixed(1) + 'px;height:' + (size * 1.15).toFixed(1) + 'px;' +
+      'background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.55), rgba(255,255,255,0) 35%),linear-gradient(160deg,' + c[0] + ',' + c[1] + ');' +
+      '--sway:' + r(30, 80).toFixed(0) + 'px;--spin:' + (r(0, 1) > .5 ? 1 : -1) * r(240, 540).toFixed(0) + 'deg;' +
+      'animation-duration:' + dur.toFixed(1) + 's;animation-delay:-' + r(0, dur).toFixed(1) + 's';
+    frag.appendChild(s);
+  }
+  bg.appendChild(frag);
+  doc.addEventListener('visibilitychange', function () { doc.body.classList.toggle('fx-paused', doc.hidden); });
+})(window);
+
+</script>
+<script>
+/*
  * Yayly card page: the surprise. The link first shows a mystery gift that
  * says nothing about the occasion or the names. Three taps open it (wiggle,
  * shake + ribbon loosens, burst), the themed scene appears, the name is
@@ -7087,6 +7480,7 @@ var qrcode = function() {
 
   core.renderCard(document.getElementById('card-slot'), data);
   var isPremium = core.isPremium(data.theme);
+  if (fx.prewarm) fx.prewarm(data.theme);
   // Premium cards carry no brand: only the Report link stays in the footer.
   if (isPremium) document.body.classList.add('premium-card');
 
@@ -7169,6 +7563,7 @@ var qrcode = function() {
     later(function () {
       var c2 = giftCentre();
       fx.burst(fxCanvas, c2.x, c2.y, data.theme);
+      if (fx.petalBurst) fx.petalBurst(fxCanvas, data.theme, c2.x, c2.y);
       fx.revealSound(data.theme);
       flash.classList.add('on');
     }, 650);
