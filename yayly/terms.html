@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index,follow">
+<meta name="referrer" content="no-referrer">
+<title>Terms of use – Yayly</title>
+<meta name="description" content="Simple terms for using the free Yayly card maker.">
+<link rel="canonical" href="https://ballsortjoy.github.io/yayly/terms.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#fbf7ff;color:#33284a;line-height:1.65}
+main{max-width:760px;margin:0 auto;padding:24px 20px 48px}a{color:#7c3aed;font-weight:700}
+.top{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;text-decoration:none;color:#2a1a4a}
+.top img{width:34px;height:34px}h1{font-size:26px;margin:22px 0 4px}h2{font-size:18px;margin:22px 0 4px}.muted{color:#7a6d92;font-size:14px}
+footer{margin-top:32px;font-size:14px;color:#7a6d92}
+</style>
+</head>
+<body>
+<main>
+<a class="top" href="./"><img src="favicon.svg" alt="">Yayly</a>
+<h1>Terms of use</h1>
+<p class="muted">Last updated: 18 December 2026</p>
+<p>By using Yayly you agree to these simple terms.</p>
+<h2>Free to use</h2>
+<p>Yayly is free for personal cards. Premium designs are marked "free for now"; if paid options are added later, the price will be shown clearly before anything is charged, and cards you already made will keep working.</p>
+<h2>Be kind</h2>
+<p>Do not use Yayly to send hateful, threatening, abusive, illegal or misleading messages, or to pretend to be someone else. Links are removed from card text automatically.</p>
+<h2>Your content</h2>
+<p>You are responsible for what you write on a card and who you send it to. The words stay yours. The card designs and artwork are original to Yayly; you may share cards you make, but please do not copy the designs to sell or republish them.</p>
+<h2>Translations</h2>
+<p>Text in languages other than English was translated with AI and may contain mistakes. The software itself was built with AI assistance and tested before release.</p>
+<h2>No warranty</h2>
+<p>Yayly is provided "as is". We try to keep it working well on phones and computers, but we cannot promise it will always be available or free of errors. To the extent the law allows, we are not liable for any loss from using it.</p>
+<h2>Changes</h2>
+<p>These terms may be updated. The date above shows the latest version.</p>
+<h2>Contact</h2>
+<p>Use <a href="#" data-report>Report a problem</a> for questions or to report a card.</p>
+<footer><a href="./">Make a card</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="#" data-report>Report a problem</a></footer>
+</main>
+<script>
+document.querySelectorAll('[data-report]').forEach(function (a) {
+  a.addEventListener('click', function (e) {
+    e.preventDefault();
+    var user = ['anaskhan', '123381'].join(''), domain = ['gmail', 'com'].join('.');
+    location.href = 'mailto:' + user + '@' + domain + '?subject=' + encodeURIComponent('Yayly: report a problem') +
+      '&body=' + encodeURIComponent('Page: ' + location.href.split('#')[0] + '\nWhat went wrong:\n');
+  });
+});
+</script>
+</body>
+</html>
