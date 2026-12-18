@@ -44,6 +44,29 @@ CAT_BLURB = {
     "Strategy": "Plan, defend and conquer in tower-defence and strategy games.",
     "Cooking": "Cook, bake and serve customers in kitchen and restaurant games.",
 }
+# Pro redesign (approved by the owner Dec 18, 2026): colour dot for every category in the header bar and the
+# "Popular categories" pills. Pure CSS colours, no images.
+CAT_COLOR = {"Puzzle": "#7c5cff", "Casual": "#5c9dff", "Arcade": "#ffcc33", "Racing": "#ff5c5c", "Adventure": "#47d18c",
+             "Shooting": "#ff9a3c", "Action": "#ff4fa3", "Sports": "#2ecc71", "Girls & Dress Up": "#e45cff",
+             "Multiplayer": "#00c2d1", "Board & Cards": "#c0a060", "Simulation": "#8fd14f", "Match 3": "#ff6f91",
+             "Strategy": "#d1a147", "Cooking": "#ff8c5c"}
+# Banner images are hosted next to the portal (ballsortjoy.github.io/banners/). Absolute URLs, so check_links.py
+# (which only checks links inside site/) never flags them and every page depth works.
+BANNER_URL = "https://ballsortjoy.github.io/banners/"
+# Small interface strings used only by the redesigned header/footer/banner (English + the two extra languages).
+UI = {
+    "en": dict(menu="Menu", new="New games", tags="All tags", games="Games", site=BRAND, help="Help", ai="AI image",
+               ai_note="Banner image is AI-generated.", play="Play now", pop_cats="Popular categories",
+               brand_note="Free browser games for phone and PC. No download, no sign-up.", home="Home"),
+    "es": dict(menu="Menú", new="Juegos nuevos", tags="Etiquetas", games="Juegos", site=BRAND, help="Ayuda", ai="Imagen IA",
+               ai_note="La imagen del banner está generada con IA.", play="Jugar ahora", pop_cats="Categorías populares",
+               brand_note="Juegos gratis en el navegador, para móvil y PC. Sin descargas ni registro.", home="Inicio"),
+    "pt": dict(menu="Menu", new="Jogos novos", tags="Tags", games="Jogos", site=BRAND, help="Ajuda", ai="Imagem IA",
+               ai_note="A imagem do banner foi gerada por IA.", play="Jogar agora", pop_cats="Categorias populares",
+               brand_note="Jogos grátis no navegador, para celular e PC. Sem baixar e sem cadastro.", home="Início"),
+}
+def ui(lang): return UI.get(lang, UI["en"])
+
 # Earning order (Dec 12, 2026): only GameMonetize games earn for us (GM publisher account approved; no GD publisher
 # account), so every list shows GameMonetize games first and GameDistribution games after them. Stable: the
 # existing order inside each provider group is kept. No game is removed.
@@ -67,6 +90,7 @@ def shell(*, rel, title, desc, canonical, body, og_image=None, jsonld=None, extr
     if alt and "en" in alt: hl += f'<link rel="alternate" hreflang="x-default" href="{esc(SITE_URL + alt["en"])}">'
     loc = f'<meta property="og:locale" content="{L["og_locale"]}">' if L.get("og_locale") else ""
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ""
+    has_banner = 'class="bn-joltjoy"' in body
     ogi = f'<meta property="og:image" content="{esc(og_image)}"><meta name="twitter:image" content="{esc(og_image)}">' if og_image else ""
     return f"""<!doctype html><html lang="{L['hreflang']}" data-theme="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title>
@@ -79,27 +103,38 @@ def shell(*, rel, title, desc, canonical, body, og_image=None, jsonld=None, extr
 </head><body class="{body_class}" data-root="{rel}">
 {header(rel, lang, alt)}
 <main id="main">{body}</main>
-{footer(rel, lang, title, canonical)}
+{footer(rel, lang, title, canonical, ai=has_banner)}
 <script src="{rel}assets/app.js" defer></script></body></html>"""
 
+MENU_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>'
+
 def header(rel, lang="en", alt=None):
+    U = ui(lang)
     if lang == "en":
-        T = dict(i18n.TR_EN, search_ph="Search %%N%% games…", search_aria="Search games", search_btn="Search",
+        T = dict(i18n.TR_EN, search_ph="Search %%N%% free games", search_aria="Search games", search_btn="Search",
                  home_aria=f"{BRAND} home", theme="Dark / light", cats_aria="Categories", blog="Blog")
         lr = rel
-        chips = f'<a class="chip-blog" href="{rel}blog/">Blog</a>' + "".join(f'<a href="{rel}c/{slugify(c)}/">{esc(c)}</a>' for c in CAT_ORDER)
+        chips = f'<a class="chip-blog" href="{rel}blog/">Blog</a>' + "".join(
+            f'<a href="{rel}c/{slugify(c)}/"><i style="background:{CAT_COLOR[c]}"></i>{esc(c)}</a>' for c in CAT_ORDER)
+        about, contact = "About", "Contact"
     else:
         T, C = i18n.T[lang], i18n.CONTENT[lang]; lr = rel + lang + "/"
-        chips = f'<a class="chip-blog" href="{lr}blog/">{esc(T["blog"])}</a>' + "".join(f'<a href="{lr}c/{C.CAT_SLUG[c]}/">{esc(C.CAT_NAME[c])}</a>' for c in CAT_ORDER)
+        chips = f'<a class="chip-blog" href="{lr}blog/">{esc(T["blog"])}</a>' + "".join(
+            f'<a href="{lr}c/{C.CAT_SLUG[c]}/"><i style="background:{CAT_COLOR[c]}"></i>{esc(C.CAT_NAME[c])}</a>' for c in CAT_ORDER)
+        about, contact = T["foot_about"], T["foot_contact"]
     theme_aria = "Switch dark/light mode" if lang == "en" else T["theme"]
-    return f"""<header class="top"><div class="bar">
-<a class="logo notranslate" translate="no" href="{lr}" aria-label="{esc(T['home_aria'])}"><span class="mark">J</span><span>Jolt<b>Joy</b></span></a>
+    links = (f'<a href="{rel}new/">{esc(U["new"])}</a><a href="{lr}blog/">{esc(T["blog"])}</a><a href="{rel}tags/">{esc(U["tags"])}</a>')
+    return f"""<header class="top jj-hd"><div class="bar">
+<a class="logo notranslate" translate="no" href="{lr}" aria-label="{esc(T['home_aria'])}"><span class="mark">J</span><span class="lt">Jolt<b>Joy</b></span></a>
 <div class="search" role="search"><input id="q" type="search" placeholder="{esc(T['search_ph'])}" autocomplete="off" aria-label="{esc(T['search_aria'])}">
 <button id="qgo" aria-label="{esc(T['search_btn'])}"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg></button>
 <div id="sugg" class="sugg" hidden></div></div>
+<nav class="hl" aria-label="{esc(U['menu'])}">{links}</nav>
 {lang_switch(rel, lang, alt, T)}
 <button id="theme" class="icon-btn" aria-label="{esc(theme_aria)}" title="{esc(T['theme'])}"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
-</div><nav class="chips" aria-label="{esc(T['cats_aria'])}">{chips}</nav></header>"""
+<details class="menu" id="menu"><summary class="icon-btn" aria-label="{esc(U['menu'])}" title="{esc(U['menu'])}">{MENU_SVG}</summary>
+<nav class="menu-pop" aria-label="{esc(U['menu'])}">{links}<a href="{rel}about/">{esc(about)}</a><a href="{rel}contact/">{esc(contact)}</a></nav></details>
+</div><nav class="chips catbar" aria-label="{esc(T['cats_aria'])}">{chips}</nav></header>"""
 
 GLOBE = ('<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.9a15.7 15.7 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8.2 8.2 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4H4.3zm.8 2h2.9c.3 1.3.8 2.5 1.4 3.6A8 8 0 0 1 5.1 16zM8 8H5.1a8 8 0 0 1 4.3-3.6C8.8 5.5 8.4 6.7 8 8zm4 12c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4zm.3 5.6c.6-1.1 1.1-2.3 1.4-3.6h2.9a8 8 0 0 1-4.3 3.6zm1.7-5.6a16.5 16.5 0 0 0 0-4h3.4a8.2 8.2 0 0 1 0 4h-3.4z"/></svg>')
 
@@ -154,27 +189,69 @@ def report_game_link(title, url):
     if not SUPPORT_EMAIL: return ""
     return f'<p class="report-game"><a {report_attrs(title, url)}>{esc(REPORT_EN["report_game"])}</a></p>\n'
 
-def footer(rel, lang="en", title="", url=None):
-    if lang != "en": return footer_l(rel, lang, title, url)
-    return f"""<footer class="foot"><div class="ad-slot ad-wide" data-slot="footer-leaderboard">Ad space</div>
-<nav>{report_link(title, "en", url)}<a href="{rel}blog/">Blog</a><a href="{rel}about/">About</a><a href="{rel}contact/">Contact</a><a href="{rel}privacy/">Privacy Policy</a><a href="{rel}terms/">Terms</a><a href="{rel}dmca/">DMCA / Content removal</a><a href="{rel}tags/">All tags</a></nav>
-<p>© {YEAR} {BRAND}. Games are made by their developers and provided by third-party distributors (GameMonetize, GameDistribution). All game names and artwork belong to their owners.</p></footer>"""
+def footer(rel, lang="en", title="", url=None, ai=False):
+    """Professional 4-column footer (redesign Dec 18, 2026). The "Report a problem" link is the same JS-assembled
+    report_link() as before (data-rm / data-rs / data-rb, address never in plain text)."""
+    U = ui(lang)
+    if lang == "en":
+        lr, T = rel, dict(blog="Blog", foot_about="About", foot_contact="Contact", foot_privacy="Privacy Policy",
+                          foot_terms="Terms", foot_dmca="DMCA / Content removal", foot_tags="All tags", ad="Ad space")
+        note = "Games are made by their developers and provided by third-party distributors (GameMonetize, GameDistribution). All game names and artwork belong to their owners."
+        cat = lambda c: (f"{rel}c/{slugify(c)}/", c)
+    else:
+        T, C = i18n.T[lang], i18n.CONTENT[lang]; lr = rel + lang + "/"
+        note = T["foot_note"]
+        cat = lambda c: (f"{lr}c/{C.CAT_SLUG[c]}/", C.CAT_NAME[c])
+    games = f'<a href="{rel}new/">{esc(U["new"])}</a>' + "".join(f'<a href="{h}">{esc(n)}</a>' for h, n in (cat(c) for c in ("Puzzle", "Racing", "Girls & Dress Up", "Multiplayer"))) + f'<a href="{rel}tags/">{esc(T["foot_tags"])}</a>'
+    return (f'<footer class="foot jj-ft"><div class="ad-slot ad-wide" data-slot="footer-leaderboard">{esc(T["ad"])}</div>'
+            f'<div class="ft-in"><div class="ft-cols">'
+            f'<div class="ft-brand"><a class="logo notranslate" translate="no" href="{lr}"><span class="mark">J</span><span>Jolt<b>Joy</b></span></a><p>{esc(U["brand_note"])}</p></div>'
+            f'<nav class="ft-col" aria-label="{esc(U["games"])}"><h4>{esc(U["games"])}</h4>{games}</nav>'
+            f'<nav class="ft-col" aria-label="{esc(U["site"])}"><h4>{esc(U["site"])}</h4><a href="{rel}about/">{esc(T["foot_about"])}</a><a href="{lr}blog/">{esc(T["blog"])}</a><a href="{rel}contact/">{esc(T["foot_contact"])}</a></nav>'
+            f'<nav class="ft-col" aria-label="{esc(U["help"])}"><h4>{esc(U["help"])}</h4>{report_link(title, lang, url)}<a href="{rel}privacy/">{esc(T["foot_privacy"])}</a><a href="{rel}terms/">{esc(T["foot_terms"])}</a><a href="{rel}dmca/">{esc(T["foot_dmca"])}</a></nav>'
+            f'</div><div class="ft-bot"><p>© {YEAR} {BRAND}. {esc(note)}</p>{f'<p>{esc(U["ai_note"])}</p>' if ai else ""}</div></div></footer>')
 
 def footer_l(rel, lang, title="", url=None):
-    T = i18n.T[lang]; lr = rel + lang + "/"
-    return (f'<footer class="foot"><div class="ad-slot ad-wide" data-slot="footer-leaderboard">{esc(T["ad"])}</div>'
-            f'<nav>{report_link(title, lang, url)}<a href="{lr}blog/">{esc(T["blog"])}</a><a href="{rel}about/">{esc(T["foot_about"])}</a><a href="{rel}contact/">{esc(T["foot_contact"])}</a>'
-            f'<a href="{rel}privacy/">{esc(T["foot_privacy"])}</a><a href="{rel}terms/">{esc(T["foot_terms"])}</a><a href="{rel}dmca/">{esc(T["foot_dmca"])}</a><a href="{rel}tags/">{esc(T["foot_tags"])}</a></nav>'
-            f'<p>© {YEAR} {BRAND}. {esc(T["foot_note"])}</p></footer>')
+    return footer(rel, lang, title, url)
 
-def card(g, rel, lazy=True):
+def card(g, rel, lazy=True, cls=""):
     ld = ' loading="lazy" decoding="async"' if lazy else ""
-    return (f'<a class="card" href="{rel}g/{g["slug"]}/"><img src="{esc(g["thumb"])}" alt="{esc(g["title"])}" width="256" height="192"{ld}>'
+    return (f'<a class="card{cls}" href="{rel}g/{g["slug"]}/"><img src="{esc(g["thumb"])}" alt="{esc(g["title"])}" width="256" height="192"{ld}>'
             f'<span class="t">{esc(g["title"])}</span></a>')
 
 def row(title, games, rel, more=None, rid=""):
     m = f'<a class="more" href="{more}">See all</a>' if more else ""
     return f'<section class="row"{rid}><div class="rh"><h2>{esc(title)}</h2>{m}</div><div class="strip">{"".join(card(g, rel) for g in games)}</div></section>'
+
+# ---------------------------------------------------------------- redesigned home blocks (Dec 18, 2026)
+BANNER_PARTS = [(58.1, 5, "#ffcc33", 8, 17.0, -15.2, 0), (89.4, 3, "#b388ff", 5, 16.0, -2.8, 0), (40.0, 3, "#7c4dff", 6, 14.6, -13.5, 0),
+                (55.2, 5, "#ff7ae0", 8, 13.5, -15.8, 0), (44.5, 5, "#ffcc33", 9, 11.1, -15.1, 0), (64.5, 5, "#b388ff", 8, 13.1, -1.8, 0),
+                (59.0, 4, "#7c4dff", 7, 13.7, -3.7, 1), (91.4, 4, "#ff7ae0", 7, 10.2, -10.3, 1), (86.9, 3, "#ffcc33", 5, 11.3, -15.9, 1),
+                (66.4, 5, "#b388ff", 9, 13.2, -16.1, 1)]
+
+def banner(lang, h1, cta_href):
+    """Animated hero banner (approved sample banners-sample/snippets/joltjoy-banner.html). CSS lives in style.css.
+    The page H1 is the banner's headline, so every home keeps exactly one H1 with its SEO text."""
+    U = ui(lang)
+    parts = "".join(f'<i{" class=\"bn-x\"" if x else ""} style="left:{l}%;width:{w}px;height:{w}px;box-shadow:0 0 {gl}px {c};background:{c};animation-duration:{du}s;animation-delay:{de}s"></i>'
+                    for l, w, c, gl, du, de, x in BANNER_PARTS)
+    return (f'<section class="bn-joltjoy" aria-label="{BRAND}"><picture><source media="(max-width:640px)" srcset="{BANNER_URL}joltjoy-800.webp">'
+            f'<img src="{BANNER_URL}joltjoy-1920.webp" alt="" width="1920" height="640" fetchpriority="high" decoding="async"></picture>'
+            f'<div class="bn-veil"></div><div class="bn-sweep"></div><div class="bn-parts" aria-hidden="true">{parts}</div>'
+            f'<div class="bn-txt"><p class="bn-name notranslate" translate="no">{BRAND}</p><h1 class="bn-tag">{esc(h1)}</h1>'
+            f'<a class="bn-cta" href="{cta_href}">{esc(U["play"])}</a></div><span class="bn-ai">{esc(U["ai"])}</span></section>')
+
+def tiles(title, games, rel, more=None, more_txt="See all", rid="", big=False):
+    """Big tile grid ("Trending now" with one large feature tile, "New this week")."""
+    m = f'<a class="more" href="{more}">{esc(more_txt)}</a>' if more else ""
+    cards = "".join(card(g, rel, lazy=not (big and i == 0), cls=" big" if big and i == 0 else "") for i, g in enumerate(games))
+    return f'<section class="row"{rid}><div class="rh"><h2>{esc(title)}</h2>{m}</div><div class="gg{" tr" if big else ""}">{cards}</div></section>'
+
+def cat_pills(title, items):
+    """items: [(href, name, count text, colour)]"""
+    return (f'<section class="cats"><h2>{esc(title)}</h2><div class="pills">' + "".join(
+        f'<a class="pill" href="{h}"><i style="background:linear-gradient(135deg,{col},#ffffff22)"></i><span><b>{esc(n)}</b><small>{esc(ct)}</small></span></a>'
+        for h, n, ct, col in items) + '</div></section>')
 
 CAT_KW = {"Puzzle": "puzzle game", "Casual": "casual game", "Arcade": "arcade game", "Racing": "racing game",
           "Adventure": "adventure game", "Shooting": "shooting game", "Action": "action game", "Sports": "sports game",
@@ -321,14 +398,14 @@ def main():
 
     # ---- home
     rel = ""
-    body = ['<section class="hero"><h1>' + esc(HOME_H1) + '</h1><p>Puzzle, car and racing, shooting, dress up, cooking and 2 player games - about %%N%% to play in your browser on phone or computer. No download, no sign-up.</p></section>',
+    body = [banner("en", HOME_H1, "#trending"),
+            '<p class="lead">Puzzle, car and racing, shooting, dress up, cooking and 2 player games - about %%N%% to play in your browser on phone or computer. No download, no sign-up.</p>',
             '<div class="ad-slot ad-wide" data-slot="home-top">Ad space</div>',
             '<section class="row" id="recent" hidden><div class="rh"><h2>Continue playing</h2></div><div class="strip" id="recent-strip"></div></section>',
-            row("Trending now", trending, rel, rid=' id="trending"'),
-            (row("New this week", week_new, rel, more="new/", rid=' id="new-week"') if week_new else ""),
-            row("New games", [g for g in newest if g not in week_new][:24], rel, more="new/"),
-            '<section class="cats"><h2>Categories</h2><div class="catgrid">' + "".join(
-                f'<a href="c/{slugify(c)}/"><b>{esc(c)}</b><span>{len(bycat[c])} games</span></a>' for c in CAT_ORDER) + '</div></section>',
+            tiles("Trending now", trending[:15], rel, rid=' id="trending"', big=True),
+            (tiles("New this week", week_new[:12], rel, more="new/", rid=' id="new-week"') if week_new else ""),
+            row("New games", [g for g in newest if g not in week_new[:12]][:24], rel, more="new/"),
+            cat_pills(ui("en")["pop_cats"], [(f"c/{slugify(c)}/", c, f"{len(bycat[c])} games", CAT_COLOR[c]) for c in CAT_ORDER]),
             popular_row(landing, rel)]
     for i, c in enumerate(CAT_ORDER):
         body.append(row(f"{c} games", bycat[c][:16], rel, more=f"c/{slugify(c)}/"))
@@ -551,14 +628,14 @@ def build_language(code, C, ctx):
     # ---- home
     rr, lr = "../", ""
     week_new = ctx["week_new"]
-    body = [f'<section class="hero"><h1>{esc(C.HOME_H1)}</h1><p>{esc(C.HOME_HERO)}</p></section>',
+    body = [banner(code, C.HOME_H1, "#trending"),
+            f'<p class="lead">{esc(C.HOME_HERO)}</p>',
             f'<div class="ad-slot ad-wide" data-slot="home-top">Ad space</div>',
             f'<section class="row" id="recent" hidden><div class="rh"><h2>{esc(T["continue_playing"])}</h2></div><div class="strip" id="recent-strip"></div></section>',
-            lrow(T["trending"], ctx["trending"], rr, rid=' id="trending"'),
-            (lrow(T["new_week"], week_new, rr, more=rr + "new/", rid=' id="new-week"') if week_new else ""),
-            lrow(T["new_games"], [g for g in ctx["newest"] if g not in week_new][:24], rr, more=rr + "new/"),
-            f'<section class="cats"><h2>{esc(T["categories"])}</h2><div class="catgrid">' + "".join(
-                f'<a href="c/{C.CAT_SLUG[c]}/"><b>{esc(C.CAT_NAME[c])}</b><span>{esc(T["n_games"].format(n=len(bycat[c])))}</span></a>' for c in CAT_ORDER) + '</div></section>',
+            tiles(T["trending"], ctx["trending"][:15], rr, rid=' id="trending"', big=True),
+            (tiles(T["new_week"], week_new[:12], rr, more=rr + "new/", more_txt=T["see_all"], rid=' id="new-week"') if week_new else ""),
+            lrow(T["new_games"], [g for g in ctx["newest"] if g not in week_new[:12]][:24], rr, more=rr + "new/"),
+            cat_pills(ui(code)["pop_cats"], [(f"c/{C.CAT_SLUG[c]}/", C.CAT_NAME[c], T["n_games"].format(n=len(bycat[c])), CAT_COLOR[c]) for c in CAT_ORDER]),
             lpopular(live_land, lr, T["popular"])]
     for i, c in enumerate(CAT_ORDER):
         body.append(lrow(C.CAT_NAME[c], bycat[c][:16], rr, more=f"c/{C.CAT_SLUG[c]}/"))
