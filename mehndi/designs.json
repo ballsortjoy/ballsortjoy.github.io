@@ -1,7 +1,7 @@
 {
  "version": 1,
  "app": "Hinakari",
- "updated": "2026-12-15",
+ "updated": "2026-12-22",
  "designs": [
   {
    "id": "n20261208-01",
@@ -182,6 +182,96 @@
    "base": "hand",
    "date": "2026-12-15",
    "svg": "designs/n20261215-10.svg"
+  },
+  {
+   "id": "n20261222-01",
+   "name": "Kashish Mandala",
+   "category": "mandala",
+   "level": "simple",
+   "base": "hand",
+   "date": "2026-12-22",
+   "svg": "designs/n20261222-01.svg"
+  },
+  {
+   "id": "n20261222-02",
+   "name": "Champa Mandala",
+   "category": "mandala",
+   "level": "bridal",
+   "base": "hand",
+   "date": "2026-12-22",
+   "svg": "designs/n20261222-02.svg"
+  },
+  {
+   "id": "n20261222-03",
+   "name": "Bahaar Bel",
+   "category": "arabic",
+   "level": "bridal",
+   "base": "hand",
+   "date": "2026-12-22",
+   "svg": "designs/n20261222-03.svg"
+  },
+  {
+   "id": "n20261222-04",
+   "name": "Roshan Jharokha",
+   "category": "dulhan",
+   "level": "bridal",
+   "base": "hand",
+   "date": "2026-12-22",
+   "svg": "designs/n20261222-04.svg"
+  },
+  {
+   "id": "n20261222-05",
+   "name": "Kashish Zellige",
+   "category": "moroccan",
+   "level": "bridal",
+   "base": "hand",
+   "date": "2026-12-22",
+   "svg": "designs/n20261222-05.svg"
+  },
+  {
+   "id": "n20261222-06",
+   "name": "Mogra Finger Bel",
+   "category": "finger",
+   "level": "simple",
+   "base": "hand",
+   "date": "2026-12-22",
+   "svg": "designs/n20261222-06.svg"
+  },
+  {
+   "id": "n20261222-07",
+   "name": "Mehr Back Bel",
+   "category": "backhand",
+   "level": "bridal",
+   "base": "back",
+   "date": "2026-12-22",
+   "svg": "designs/n20261222-07.svg"
+  },
+  {
+   "id": "n20261222-08",
+   "name": "Shams Payal",
+   "category": "feet",
+   "level": "bridal",
+   "base": "foot",
+   "date": "2026-12-22",
+   "svg": "designs/n20261222-08.svg"
+  },
+  {
+   "id": "n20261222-09",
+   "name": "Mogra Little Bloom",
+   "category": "kids",
+   "level": "simple",
+   "base": "hand",
+   "date": "2026-12-22",
+   "svg": "designs/n20261222-09.svg"
+  },
+  {
+   "id": "n20261222-10",
+   "name": "Zafran Eid Chaand",
+   "category": "eid",
+   "level": "bridal",
+   "base": "hand",
+   "date": "2026-12-22",
+   "svg": "designs/n20261222-10.svg"
   }
  ]
 }
