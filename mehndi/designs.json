@@ -1,7 +1,7 @@
 {
  "version": 1,
  "app": "Hinakari",
- "updated": "2026-12-22",
+ "updated": "2026-12-29",
  "designs": [
   {
    "id": "n20261208-01",
@@ -272,6 +272,96 @@
    "base": "hand",
    "date": "2026-12-22",
    "svg": "designs/n20261222-10.svg"
+  },
+  {
+   "id": "n20261229-01",
+   "name": "Qamar Little Bloom",
+   "category": "kids",
+   "level": "simple",
+   "base": "hand",
+   "date": "2026-12-29",
+   "svg": "designs/n20261229-01.svg"
+  },
+  {
+   "id": "n20261229-02",
+   "name": "Heer Mandala",
+   "category": "mandala",
+   "level": "simple",
+   "base": "hand",
+   "date": "2026-12-29",
+   "svg": "designs/n20261229-02.svg"
+  },
+  {
+   "id": "n20261229-03",
+   "name": "Bahaar Thread",
+   "category": "minimal",
+   "level": "simple",
+   "base": "hand",
+   "date": "2026-12-29",
+   "svg": "designs/n20261229-03.svg"
+  },
+  {
+   "id": "n20261229-04",
+   "name": "Saba Dulhan Jaal",
+   "category": "pakbridal",
+   "level": "bridal",
+   "base": "hand",
+   "date": "2026-12-29",
+   "svg": "designs/n20261229-04.svg"
+  },
+  {
+   "id": "n20261229-05",
+   "name": "Shams Bel",
+   "category": "arabic",
+   "level": "bridal",
+   "base": "hand",
+   "date": "2026-12-29",
+   "svg": "designs/n20261229-05.svg"
+  },
+  {
+   "id": "n20261229-06",
+   "name": "Qamar Zellige",
+   "category": "moroccan",
+   "level": "bridal",
+   "base": "hand",
+   "date": "2026-12-29",
+   "svg": "designs/n20261229-06.svg"
+  },
+  {
+   "id": "n20261229-07",
+   "name": "Bahaar Jharokha",
+   "category": "dulhan",
+   "level": "bridal",
+   "base": "hand",
+   "date": "2026-12-29",
+   "svg": "designs/n20261229-07.svg"
+  },
+  {
+   "id": "n20261229-08",
+   "name": "Gul Zellige",
+   "category": "moroccan",
+   "level": "simple",
+   "base": "hand",
+   "date": "2026-12-29",
+   "svg": "designs/n20261229-08.svg"
+  },
+  {
+   "id": "n20261229-09",
+   "name": "Fiza Finger Bel",
+   "category": "finger",
+   "level": "simple",
+   "base": "hand",
+   "date": "2026-12-29",
+   "svg": "designs/n20261229-09.svg"
+  },
+  {
+   "id": "n20261229-10",
+   "name": "Bahaar Little Bloom",
+   "category": "kids",
+   "level": "simple",
+   "base": "hand",
+   "date": "2026-12-29",
+   "svg": "designs/n20261229-10.svg"
   }
  ]
 }
