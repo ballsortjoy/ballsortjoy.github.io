@@ -1,18 +1,18 @@
 {
- "games": 2511,
+ "games": 2536,
  "per_provider": {
-  "gamedistribution": 1068,
-  "gamemonetize": 1443
+  "gamedistribution": 1073,
+  "gamemonetize": 1463
  },
  "per_category": {
-  "Puzzle": 660,
-  "Casual": 370,
+  "Puzzle": 663,
+  "Casual": 372,
   "Arcade": 245,
-  "Racing": 248,
-  "Adventure": 211,
-  "Shooting": 198,
-  "Action": 168,
-  "Sports": 113,
+  "Racing": 258,
+  "Adventure": 213,
+  "Shooting": 202,
+  "Action": 171,
+  "Sports": 114,
   "Girls & Dress Up": 74,
   "Multiplayer": 58,
   "Board & Cards": 50,
@@ -21,21 +21,21 @@
   "Strategy": 17,
   "Cooking": 20
  },
- "pages_in_sitemap": 2619,
+ "pages_in_sitemap": 2645,
  "site_url": "https://ballsortjoy.github.io/arcade/",
- "blog_posts_live": 8,
+ "blog_posts_live": 9,
  "landing_pages": {
   "solitaire-online-free": 16,
   "mahjong-online-free": 20,
   "2048-game-online": 22,
   "bubble-shooter-free-online": 20,
-  "bike-games-online": 39,
+  "bike-games-online": 42,
   "truck-games-online": 45,
-  "parking-games-online-free": 34,
+  "parking-games-online-free": 35,
   "merge-games-online-free": 35,
   "stickman-games-online": 30,
   "io-games-online-free": 17,
-  "drift-games-online": 39,
+  "drift-games-online": 40,
   "snake-games-online": 25
  },
  "languages": {
